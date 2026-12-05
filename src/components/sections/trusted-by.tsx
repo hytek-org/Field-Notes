@@ -1,6 +1,8 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
+import { getDictionary, getLocale } from "@/lib/i18n";
 
 const brands = [
   { name: "Vanguard Labs", symbol: "VL" },
@@ -12,11 +14,14 @@ const brands = [
 ];
 
 export function TrustedBySection() {
+  const params = useParams<{ lang?: string }>();
+  const dict = getDictionary(getLocale(params?.lang));
+
   return (
     <section className="border-y border-border/60 bg-muted/25 py-10 md:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="text-center text-xs font-mono uppercase tracking-[0.22em] text-muted-foreground">
-          Trusted by category-defining teams
+          {dict.trustedByTitle}
         </p>
         <div className="mt-7 grid grid-cols-2 items-center gap-6 sm:grid-cols-3 lg:grid-cols-6">
           {brands.map((brand, idx) => (

@@ -1,0 +1,985 @@
+[
+  {
+    "id": "post-001",
+    "slug": "designing-a-maintainable-nextjs-architecture",
+    "title": "Designing a Maintainable Next.js Architecture",
+    "subtitle": "Boundaries, ownership, and composition for an App Router codebase that can grow.",
+    "excerpt": "A practical architecture for keeping routes thin, server capabilities contained, and feature code understandable as a Next.js application grows.",
+    "category": {
+      "slug": "architecture",
+      "name": "Architecture"
+    },
+    "tags": [
+      "Next.js 16",
+      "App Router",
+      "Architecture",
+      "TypeScript",
+      "Maintainability"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "A calm, organized modern workspace with desks and natural light",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-28T09:00:00.000Z",
+    "updatedAt": "2026-12-02T09:00:00.000Z",
+    "status": "published",
+    "featured": true,
+    "readingTimeMinutes": 9,
+    "seo": {
+      "title": "Maintainable Next.js Architecture: App Router Boundaries",
+      "description": "Learn how to structure a growing Next.js App Router codebase with clear route, feature, and server-only boundaries.",
+      "keywords": [
+        "Next.js architecture",
+        "App Router structure",
+        "Server Components",
+        "TypeScript architecture"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Enterprise architecture is not a folder naming contest. It is the deliberate placement of responsibilities so that a change has an obvious home, sensitive capabilities stay on the server, and teams can understand the impact of a modification before making it."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Start with framework boundaries"
+      },
+      {
+        "type": "paragraph",
+        "text": "In the App Router, folders under app describe URL segments and special files define framework behavior. Keep page.tsx focused on composing a route: resolve its parameters, call the appropriate application function, and render the result. Avoid turning a page into the place where business rules, data selection, formatting, and interactive state all accumulate."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "app owns route composition, layouts, loading states, error boundaries, and metadata.",
+          "features owns cohesive user-facing capabilities such as articles, search, and editorial workflows.",
+          "server-only modules own access to private configuration and server-side data functions.",
+          "components owns genuinely reusable presentation primitives, not every component in the application."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Use vertical feature boundaries"
+      },
+      {
+        "type": "paragraph",
+        "text": "A feature folder should group the pieces that change together. An articles feature might contain article queries, article types, validation functions, and article-specific view components. This reduces the need to navigate through unrelated global folders whenever one capability changes. Keep cross-feature imports intentional; shared code should represent a stable concept rather than simply being code used twice."
+      },
+      {
+        "type": "code",
+        "language": "text",
+        "filename": "suggested-structure.txt",
+        "code": "src/\n  app/\n    (public)/blog/[slug]/page.tsx\n    (public)/blog/loading.tsx\n    (public)/blog/error.tsx\n    studio/articles/page.tsx\n  features/\n    articles/\n      article.types.ts\n      article.queries.ts\n      article.validation.ts\n      article-card.tsx\n      article-detail.tsx\n  components/\n    site-header.tsx\n    page-container.tsx\n  lib/\n    site-config.ts"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Make server-only code explicit"
+      },
+      {
+        "type": "paragraph",
+        "text": "A module that reads private environment variables or accesses the filesystem should declare its server-only intent. This creates a clear architectural signal and helps prevent that module from being pulled into a Client Component import graph. Do not pass server resources to the browser; pass only the serializable data needed to render the interface."
+      },
+      {
+        "type": "callout",
+        "tone": "note",
+        "title": "The JSON-data constraint",
+        "text": "For this teaching project, a local JSON file is a useful read-only content source. Treat it as seeded sample content, not as a durable multi-user write store. A deployed serverless application cannot rely on writes to its local project files persisting across instances or deployments."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Architecture review questions"
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Can a reviewer identify the route entry point quickly?",
+          "Can browser-interactive code be found without reading the entire feature?",
+          "Are private capabilities isolated from client imports?",
+          "Does each module have one clear reason to change?",
+          "Can the data source be replaced without rewriting the route UI?"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "A good architecture makes the common path easy and the dangerous path difficult. Prefer a small number of enforceable boundaries over a large number of abstract layers that merely rename function calls."
+      }
+    ],
+    "relatedPostSlugs": [
+      "server-and-client-components-with-intent",
+      "building-a-read-only-content-data-layer",
+      "route-level-resilience-with-loading-and-errors"
+    ],
+    "hi": {
+      "title": "एक टिकाऊ Next.js आर्किटेक्चर डिज़ाइन करना",
+      "subtitle": "एक ऐसे App Router कोडबेस के लिए सीमाएं, स्वामित्व और संरचना जो समय के साथ बढ़ सके।",
+      "excerpt": "Next.js एप्लिकेशन के बढ़ने पर रूट्स को हल्का रखने, सर्वर क्षमताओं को सीमित रखने और फ़ीचर कोड को समझने योग्य बनाए रखने का व्यावहारिक तरीका।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "एंटरप्राइज़ आर्किटेक्चर केवल फ़ोल्डर के नाम रखने की प्रतियोगिता नहीं है। यह ज़िम्मेदारियों का सोच-समझकर किया गया विभाजन है ताकि हर बदलाव का एक स्पष्ट स्थान हो और संवेदनशील क्षमताएं सर्वर पर ही रहें।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "फ्रेमवर्क की सीमाओं से शुरुआत करें"
+        },
+        {
+          "type": "paragraph",
+          "text": "App Router में app फ़ोल्डर URL सेगमेंट और विशेष फ़ाइलों को परिभाषित करता है। page.tsx को केवल रूट संयोजन तक सीमित रखें और व्यावसायिक नियमों को अलग रखें।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-002",
+    "slug": "server-and-client-components-with-intent",
+    "title": "Server and Client Components, Used with Intent",
+    "subtitle": "Treat the client boundary as a capability boundary, not a styling choice.",
+    "excerpt": "A rigorous mental model for composing server-rendered data with focused browser interactivity in the Next.js App Router.",
+    "category": {
+      "slug": "rendering",
+      "name": "Rendering"
+    },
+    "tags": [
+      "Server Components",
+      "Client Components",
+      "React 19",
+      "Hydration",
+      "App Router"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "Several laptops, notebooks, and devices arranged around a shared worktable",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-25T09:00:00.000Z",
+    "updatedAt": "2026-11-30T09:00:00.000Z",
+    "status": "published",
+    "featured": true,
+    "readingTimeMinutes": 8,
+    "seo": {
+      "title": "Next.js Server vs Client Components: A Practical Architecture Guide",
+      "description": "Understand the Server and Client Component boundary, serialization, composition, and how to keep browser JavaScript focused.",
+      "keywords": [
+        "Server Components",
+        "Client Components",
+        "Next.js App Router",
+        "React hydration"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "The Server Component and Client Component distinction describes where a component can execute and which capabilities it can use. It is not the same thing as static versus dynamic rendering. A Client Component can still be prerendered into the initial HTML; its client-side JavaScript is then used for hydration and interactivity."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Default to the server for data and composition"
+      },
+      {
+        "type": "paragraph",
+        "text": "A blog article page usually needs route parameters, published article data, metadata, and semantic HTML. None of those requirements inherently needs browser state. Keep that route as a Server Component so it can access server-only modules and avoid sending article-query logic to the browser."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Move only the interactive island to the client"
+      },
+      {
+        "type": "paragraph",
+        "text": "Search input state, a menu toggle, or a local tab selection may need event handlers and React state. Put those behaviors in a focused Client Component and pass it plain serializable props. Do not mark the entire route as use client just because one control needs an onChange handler."
+      },
+      {
+        "type": "code",
+        "language": "tsx",
+        "filename": "app/blog/page.tsx",
+        "code": "import { getPublishedPosts } from \"@/features/articles/article.queries\";\nimport { ArticleSearch } from \"@/features/articles/article-search\";\n\nexport default async function BlogPage() {\n  const posts = await getPublishedPosts();\n\n  const summaries = posts.map(({ slug, title, excerpt }) => ({\n    slug,\n    title,\n    excerpt,\n  }));\n\n  return (\n    <main>\n      <h1>Journal</h1>\n      <ArticleSearch posts={summaries} />\n    </main>\n  );\n}"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Respect the serialization boundary"
+      },
+      {
+        "type": "paragraph",
+        "text": "Props crossing from a Server Component to a Client Component must be serializable. Pass strings, numbers, booleans, arrays, and plain objects that represent the UI. Do not pass filesystem handles, class instances tied to server resources, database connections, or server functions as ordinary props. Server Functions have their own explicit model and should not be confused with normal callback props."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Keep data loading close to the Server Component that needs it.",
+          "Keep state close to the smallest interactive subtree that owns it.",
+          "Pass summaries when the client does not need full article bodies.",
+          "Compose server-rendered children into client shells when the interactive component does not need to create those children itself."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Measure the boundary, do not guess"
+      },
+      {
+        "type": "paragraph",
+        "text": "A narrow client boundary is a useful default, but architecture should still be validated. Inspect the production build, browser network activity, hydration behavior, and interaction latency. The goal is not to eliminate client JavaScript; it is to make every client-side capability intentional and proportionate to the experience it enables."
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Common misconception",
+        "text": "use client does not mean the component can only render in the browser. It marks a client module boundary. Initial HTML can still be generated on the server."
+      }
+    ],
+    "relatedPostSlugs": [
+      "designing-a-maintainable-nextjs-architecture",
+      "streaming-pages-with-suspense",
+      "measuring-nextjs-page-performance"
+    ],
+    "hi": {
+      "title": "सोच-समझकर Server और Client Components का उपयोग",
+      "subtitle": "सही रेंडरिंग बाउंड्री चुनकर तेज़ और हल्के वेब अनुभव बनाना।",
+      "excerpt": "जानें कि कब डेटा लोडिंग के लिए Server Components का उपयोग करें और कब ब्राउज़र इंटरैक्शन के लिए Client Components चुनें।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Next.js App Router में पेज और लेआउट डिफ़ॉल्ट रूप से Server Components होते हैं। इससे ब्राउज़र में भेजे जाने वाले JavaScript का आकार कम रहता है।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Client बाउंड्री को छोटा रखें"
+        },
+        {
+          "type": "paragraph",
+          "text": "केवल उन्हीं हिस्सों में use client जोड़ें जहाँ राज्य (state), इवेंट हैंडलर या ब्राउज़र API की आवश्यकता हो।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-003",
+    "slug": "building-a-read-only-content-data-layer",
+    "title": "Building a Read-Only Content Data Layer",
+    "subtitle": "Use local JSON to teach separation of concerns without pretending it is a production database.",
+    "excerpt": "Create a typed, server-only query boundary around static JSON content, with deterministic filtering, sorting, and not-found behavior.",
+    "category": {
+      "slug": "data-layer",
+      "name": "Data Layer"
+    },
+    "tags": [
+      "TypeScript",
+      "JSON",
+      "Server-only",
+      "Data Access",
+      "Next.js"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "A desk with a laptop displaying charts and analytics",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-21T09:00:00.000Z",
+    "updatedAt": "2026-11-29T09:00:00.000Z",
+    "status": "published",
+    "featured": false,
+    "readingTimeMinutes": 10,
+    "seo": {
+      "title": "A Typed Read-Only JSON Data Layer in Next.js",
+      "description": "Structure static JSON content behind server-only query functions and keep route components independent of storage details.",
+      "keywords": [
+        "Next.js data layer",
+        "TypeScript JSON",
+        "server-only",
+        "App Router data fetching"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "A data-access boundary is valuable even when the source is a JSON file. It gives the route a stable contract and keeps parsing, filtering, sorting, and lookup rules out of the presentation layer. For this curriculum, JSON is intentionally the source of truth so the lesson can focus on Next.js and TypeScript rather than database infrastructure."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Define a content contract"
+      },
+      {
+        "type": "paragraph",
+        "text": "Model the content fields the application actually consumes. Use a discriminated union for structured article blocks, literal unions for status and block types, and explicit nullable values when a field can genuinely be absent. A narrow type makes invalid states harder to represent and provides useful compiler feedback when the content model changes."
+      },
+      {
+        "type": "code",
+        "language": "ts",
+        "filename": "article.types.ts",
+        "code": "export type ArticleStatus = \"draft\" | \"published\";\n\nexport type ArticleBlock =\n  | { type: \"paragraph\"; text: string }\n  | { type: \"heading\"; level: 2 | 3; text: string }\n  | { type: \"list\"; style: \"ordered\" | \"unordered\"; items: string[] }\n  | { type: \"code\"; language: string; filename?: string; code: string }\n  | { type: \"callout\"; tone: \"note\" | \"warning\"; title: string; text: string };\n\nexport type Article = {\n  id: string;\n  slug: string;\n  title: string;\n  excerpt: string;\n  status: ArticleStatus;\n  publishedAt: string;\n  content: ArticleBlock[];\n};"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Keep queries deterministic"
+      },
+      {
+        "type": "paragraph",
+        "text": "The query module should return published articles in a consistent order and should never expose drafts through public query functions. Sort by a timestamp rather than by a formatted date string. For a slug lookup, match both the slug and publication status; return null for an unknown or unpublished record so the route can deliberately call notFound()."
+      },
+      {
+        "type": "code",
+        "language": "ts",
+        "filename": "article.queries.ts",
+        "code": "import \"server-only\";\nimport articles from \"@/data/posts.json\";\nimport type { Article } from \"./article.types\";\n\nconst allArticles = articles as Article[];\n\nexport async function getPublishedArticles(): Promise<Article[]> {\n  return allArticles\n    .filter((article) => article.status === \"published\")\n    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));\n}\n\nexport async function getPublishedArticle(slug: string) {\n  return allArticles.find(\n    (article) => article.slug === slug && article.status === \"published\"\n  ) ?? null;\n}"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Validate content at the boundary"
+      },
+      {
+        "type": "paragraph",
+        "text": "A TypeScript assertion does not validate a JSON file at runtime. During development, add a small validation function that checks required keys, allowed statuses, valid date strings, unique IDs, unique slugs, and valid block shapes. You can write this with TypeScript and standard JavaScript checks; a schema library is not required for this teaching scope."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Know the operational limit"
+      },
+      {
+        "type": "paragraph",
+        "text": "A bundled JSON file is excellent for seeded content, demos, documentation sites, and read-only examples. It is not a safe shared write store. Concurrent writes can overwrite one another, and deployment platforms may run multiple instances with ephemeral or immutable filesystems. Keep this repository read-only and make that limitation explicit in the application design."
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Production boundary",
+        "text": "Do not build an editor that writes to the deployed posts.json file and then describe it as durable. With the no-database constraint, teach the read path and use a separate in-memory demonstration for mutation concepts without claiming persistence."
+      }
+    ],
+    "relatedPostSlugs": [
+      "designing-a-maintainable-nextjs-architecture",
+      "securing-mutations-with-server-actions",
+      "understanding-nextjs-cache-invalidation"
+    ],
+    "hi": {
+      "title": "एक Read-Only कंटेंट डेटा लेयर बनाना",
+      "subtitle": "डेटा एक्सेस को पेजों और API रूट्स से अलग रखने की संरचना।",
+      "excerpt": "एक केंद्रीकृत Data Access Layer (DAL) कैसे सुरक्षा, पठनीयता और भविष्य के डेटाबेस माइग्रेशन को आसान बनाती है।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "डेटा एक्सेस को सीधे UI घटकों में लिखने के बजाय एक अलग सर्वर-ओनली लेयर में रखना चाहिए। इससे परीक्षण और रखरखाव दोनों सरल होते हैं।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-004",
+    "slug": "securing-mutations-with-server-actions",
+    "title": "Securing Mutations with Server Actions",
+    "subtitle": "A server entry point is not automatically an authorized operation.",
+    "excerpt": "Understand validation, authorization, failure states, and safe mutation boundaries when using Server Actions in Next.js.",
+    "category": {
+      "slug": "security",
+      "name": "Security"
+    },
+    "tags": [
+      "Server Actions",
+      "Security",
+      "Validation",
+      "Authorization",
+      "Next.js 16"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "A close-up of a computer circuit board and electronic components",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-18T09:00:00.000Z",
+    "updatedAt": "2026-11-26T09:00:00.000Z",
+    "status": "published",
+    "featured": true,
+    "readingTimeMinutes": 11,
+    "seo": {
+      "title": "Secure Next.js Server Actions: Validation and Authorization",
+      "description": "Learn how to validate inputs and authorize every mutation inside the Server Action that performs it.",
+      "keywords": [
+        "Next.js Server Actions security",
+        "server-side validation",
+        "authorization",
+        "secure mutations"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "A Server Action is a server-side entry point that can be invoked as part of an application interaction. It should be designed with the same care as any other externally reachable mutation boundary. A hidden button, protected page, or conditional navigation item is not an authorization control."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Validate untrusted input on the server"
+      },
+      {
+        "type": "paragraph",
+        "text": "Browser form validation improves feedback, but clients can be bypassed. Read submitted values as unknown input, normalize them, enforce length and format constraints, and reject unexpected values before calling application logic. Return field-level errors for expected validation failures rather than throwing an opaque exception for every invalid submission."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Trim text fields and reject empty normalized values.",
+          "Set explicit maximum lengths for titles, summaries, and body content.",
+          "Validate slugs and enum values against an allowlist.",
+          "Do not trust author IDs, roles, timestamps, or publication status supplied by the browser."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Authorize inside the mutation"
+      },
+      {
+        "type": "paragraph",
+        "text": "The action itself must establish the caller's identity and permission before it performs the mutation. In a real application, that identity comes from a properly implemented authentication boundary. In this teaching repository, do not invent a production identity system or treat a hard-coded role in the browser as security; teach the authorization contract and keep the demo clearly labeled."
+      },
+      {
+        "type": "code",
+        "language": "tsx",
+        "filename": "create-article-action.ts",
+        "code": "\"use server\";\n\nexport async function createArticleAction(formData: FormData) {\n  // Resolve identity on the server using the application's trusted\n  // authentication boundary. Do not accept a role from formData.\n  const actor = await getCurrentActor();\n\n  if (!actor || !actor.permissions.includes(\"article:create\")) {\n    return { ok: false, error: \"Not authorized\" as const };\n  }\n\n  const input = {\n    title: String(formData.get(\"title\") ?? \"\").trim(),\n    excerpt: String(formData.get(\"excerpt\") ?? \"\").trim(),\n  };\n\n  const validation = validateNewArticle(input);\n  if (!validation.ok) return validation;\n\n  // Call the server-side application function only after checks pass.\n  return createArticle(validation.value, actor.id);\n}"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Separate expected failures from unexpected failures"
+      },
+      {
+        "type": "paragraph",
+        "text": "Invalid fields, missing permissions, and a duplicate slug are expected outcomes that the user interface can explain. A programming defect or an unavailable critical dependency is a different class of failure and should reach the error boundary or centralized server logging path. Do not catch every exception and convert it into a successful-looking response."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Make mutation side effects explicit"
+      },
+      {
+        "type": "paragraph",
+        "text": "After a successful mutation, refresh only the cached data and route surfaces affected by that change. Keep cache invalidation close to the successful write and choose the API according to the consistency requirement. Never invalidate data before the mutation has actually succeeded."
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Teaching-project limitation",
+        "text": "The example demonstrates the security shape, not a complete deployable authentication implementation. Without a trusted identity provider or another real identity boundary, the app cannot honestly claim to provide enterprise authentication or authorization."
+      }
+    ],
+    "relatedPostSlugs": [
+      "building-a-read-only-content-data-layer",
+      "understanding-nextjs-cache-invalidation",
+      "designing-a-maintainable-nextjs-architecture"
+    ],
+    "hi": {
+      "title": "Server Actions के साथ म्यूटेशन को सुरक्षित करना",
+      "subtitle": "सर्वर-साइड सत्यापन, प्राधिकरण और कैश अमान्यता के व्यावहारिक नियम।",
+      "excerpt": "फ़ॉर्म सबमिशन और डेटा बदलावों को सुरक्षित बनाने के लिए Server Actions में सत्यापन और DAL जांच कैसे लागू करें।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "हर Server Action एक सार्वजनिक रूप से कॉल करने योग्य सर्वर एंडपॉइंट है। इसलिए क्लाइंट पर भरोसा करने के बजाय सर्वर पर ही इनपुट और अनुमतियों की जांच करें।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-005",
+    "slug": "understanding-nextjs-cache-invalidation",
+    "title": "Understanding Next.js Cache Invalidation",
+    "subtitle": "Choose freshness semantics deliberately instead of clearing caches blindly.",
+    "excerpt": "A practical guide to cache tags, path revalidation, read-your-own-writes behavior, and the Next.js 16 Cache Components model.",
+    "category": {
+      "slug": "performance",
+      "name": "Performance"
+    },
+    "tags": [
+      "Caching",
+      "Cache Components",
+      "use cache",
+      "cacheTag",
+      "revalidateTag",
+      "Next.js 16"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "A glowing digital network visualization representing connected information",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-14T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "status": "published",
+    "featured": false,
+    "readingTimeMinutes": 12,
+    "seo": {
+      "title": "Next.js 16 Cache Invalidation: Tags, Paths, and Freshness",
+      "description": "Understand updateTag, revalidateTag with max profile, revalidatePath, and Cache Components in Next.js 16.",
+      "keywords": [
+        "Next.js 16 caching",
+        "updateTag",
+        "revalidateTag",
+        "revalidatePath",
+        "Cache Components"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Caching is a consistency decision as much as a performance decision. A useful strategy starts by identifying what is cached, which content changes invalidate it, and how quickly a reader must observe a successful update. Without that model, cache calls become scattered patches that are difficult to reason about."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Use Cache Components intentionally"
+      },
+      {
+        "type": "paragraph",
+        "text": "When adopting the Next.js 16 Cache Components model, enable cacheComponents in next.config.ts and mark the specific work that should be cached with the supported cache directives and APIs. Keep uncached request-specific work outside cached scopes. Cache only data whose reuse semantics are understood; do not cache a value merely because a cache API is available."
+      },
+      {
+        "type": "code",
+        "language": "ts",
+        "filename": "next.config.ts",
+        "code": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  cacheComponents: true,\n};\n\nexport default nextConfig;"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Tag data by the domain concept it represents"
+      },
+      {
+        "type": "paragraph",
+        "text": "A tag should describe the logical data dependency, such as articles or article:some-slug. This lets a mutation invalidate the data it actually changes even when that data appears on several routes. Keep tag names centralized so reads and mutations cannot drift into slightly different strings."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Choose the invalidation API by intent"
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "updateTag(tag) immediately expires tagged data for read-your-own-writes behavior and is intended for Server Actions.",
+          "revalidateTag(tag, \"max\") uses stale-while-revalidate behavior so stale content may be served while fresh content is recomputed.",
+          "revalidatePath(path) targets a route path when the route output itself needs revalidation.",
+          "Do not treat these APIs as interchangeable; select the behavior that matches the user-visible consistency requirement."
+        ]
+      },
+      {
+        "type": "code",
+        "language": "ts",
+        "filename": "article-cache.ts",
+        "code": "export const ARTICLE_LIST_TAG = \"articles:list\";\n\nexport function articleTag(slug: string) {\n  return `article:${slug}`;\n}\n\n// In a Server Action after a successful write:\n// updateTag(ARTICLE_LIST_TAG);\n// updateTag(articleTag(slug));\n\n// For stale-while-revalidate behavior where appropriate:\n// revalidateTag(ARTICLE_LIST_TAG, \"max\");\n\n// To target a specific route surface:\n// revalidatePath(`/blog/${slug}`);"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Design a cache invalidation matrix"
+      },
+      {
+        "type": "paragraph",
+        "text": "Before implementing a write, list the views that depend on the changed record: the article detail page, blog index, category page, and homepage feature list. Associate those views with the data tags and route paths they use. This small matrix prevents the classic failure where the detail page is fresh but the article remains stale on the index page."
+      },
+      {
+        "type": "callout",
+        "tone": "note",
+        "title": "Version-sensitive API note",
+        "text": "This article describes the Next.js 16 Cache Components model. In Next.js 16, use the explicit revalidateTag(tag, \"max\") profile for stale-while-revalidate behavior; the older one-argument form is deprecated."
+      }
+    ],
+    "relatedPostSlugs": [
+      "securing-mutations-with-server-actions",
+      "streaming-pages-with-suspense",
+      "measuring-nextjs-page-performance"
+    ],
+    "hi": {
+      "title": "Next.js कैश अमान्यता (Cache Invalidation) को समझना",
+      "subtitle": "use cache, cacheTag, updateTag और revalidateTag का सही उपयोग।",
+      "excerpt": "जानें कि Next.js 16 में Cache Components के साथ तेज़ प्रदर्शन और ताज़ा डेटा के बीच संतुलन कैसे बनाया जाता है।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "कैशिंग से गति मिलती है, लेकिन सही अमान्यता नीति के बिना उपयोगकर्ता पुराना डेटा देख सकते हैं। टैग-आधारित अमान्यता इस समस्या को हल करती है।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-006",
+    "slug": "streaming-pages-with-suspense",
+    "title": "Streaming Pages with Suspense and Route Boundaries",
+    "subtitle": "A responsive page reveals useful structure before every section has finished its work.",
+    "excerpt": "Design loading, error, and not-found states around user-visible regions, not as afterthoughts added when something breaks.",
+    "category": {
+      "slug": "resilience",
+      "name": "Resilience"
+    },
+    "tags": [
+      "Suspense",
+      "Streaming",
+      "loading.tsx",
+      "error.tsx",
+      "notFound",
+      "App Router"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "A team working together at a table with laptops and notes",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-10T09:00:00.000Z",
+    "updatedAt": "2026-11-22T09:00:00.000Z",
+    "status": "published",
+    "featured": false,
+    "readingTimeMinutes": 9,
+    "seo": {
+      "title": "Next.js Streaming, Suspense, Loading and Error Boundaries",
+      "description": "Build resilient App Router experiences with section-level Suspense, loading.tsx, error.tsx, and notFound().",
+      "keywords": [
+        "Next.js Suspense",
+        "streaming",
+        "loading.tsx",
+        "error.tsx",
+        "notFound"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "A page is not a single indivisible unit of waiting. Its heading, navigation, summary, and slower data-driven sections can have different readiness times. Streaming lets the application send useful parts of the interface while slower work is still resolving."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Place Suspense around meaningful regions"
+      },
+      {
+        "type": "paragraph",
+        "text": "A good fallback explains what is loading and reserves enough space to avoid a jarring layout shift. Keep the boundary close to the asynchronous section it represents. If the whole page is wrapped in one generic spinner, fast content is hidden behind the slowest section and the interface communicates less than it already knows."
+      },
+      {
+        "type": "code",
+        "language": "tsx",
+        "filename": "page.tsx",
+        "code": "import { Suspense } from \"react\";\nimport { ArticleFeed } from \"@/features/articles/article-feed\";\nimport { ArticleFeedSkeleton } from \"@/features/articles/article-feed-skeleton\";\n\nexport default function HomePage() {\n  return (\n    <main>\n      <h1>Field Notes</h1>\n      <p>Ideas and practices for building thoughtful software.</p>\n      <Suspense fallback={<ArticleFeedSkeleton />}>\n        <ArticleFeed />\n      </Suspense>\n    </main>\n  );\n}"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Use route-level loading and error conventions"
+      },
+      {
+        "type": "paragraph",
+        "text": "loading.tsx provides a route-segment loading UI and participates in the framework's streaming behavior. error.tsx defines a client error boundary for unexpected errors in the segment and should provide a clear recovery action when recovery is possible. not-found.tsx represents a missing resource. These files describe different states and should not be used interchangeably."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Use loading UI while expected asynchronous work is pending.",
+          "Use error boundaries for unexpected failures that need recovery or escalation.",
+          "Call notFound() when the requested article or resource does not exist or is not publicly available.",
+          "Keep the root layout robust because a segment error boundary cannot replace every failure in the application shell."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Make fallbacks part of the design system"
+      },
+      {
+        "type": "paragraph",
+        "text": "Skeletons should match the shape of the content they replace. Avoid animated placeholders that imply progress where no meaningful progress measurement exists. Respect reduced-motion preferences and ensure that status text remains understandable to assistive technology."
+      },
+      {
+        "type": "callout",
+        "tone": "note",
+        "title": "A useful distinction",
+        "text": "An unknown article slug is a not-found condition, not automatically an unexpected runtime error. Reserve error.tsx for failures that the application did not intentionally model as normal outcomes."
+      }
+    ],
+    "relatedPostSlugs": [
+      "server-and-client-components-with-intent",
+      "designing-a-maintainable-nextjs-architecture",
+      "measuring-nextjs-page-performance"
+    ],
+    "hi": {
+      "title": "Suspense और रूट बाउंड्री के साथ पेज स्ट्रीमिंग",
+      "subtitle": "loading.tsx और Suspense से उपयोगकर्ता को तुरंत प्रतिक्रिया देना।",
+      "excerpt": "धीमे डेटा लोड के दौरान पूरे पेज को रोकने के बजाय क्रमिक रूप से UI स्ट्रीम करने की तकनीक।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Suspense और loading.tsx की मदद से पेज का मुख्य ढांचा तुरंत दिखाया जा सकता है जबकि शेष डेटा बैकग्राउंड में तैयार होता है।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-008",
+    "slug": "measuring-nextjs-page-performance",
+    "title": "Measuring Next.js Page Performance",
+    "subtitle": "Optimize what users experience, then prove the change with production measurements.",
+    "excerpt": "A practical performance review covering image delivery, JavaScript boundaries, streaming, layout stability, and repeatable measurement.",
+    "category": {
+      "slug": "performance",
+      "name": "Performance"
+    },
+    "tags": [
+      "Performance",
+      "next/image",
+      "Core Web Vitals",
+      "Streaming",
+      "Bundle Size"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "Hands typing on a laptop keyboard at a workstation",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-11-02T09:00:00.000Z",
+    "updatedAt": "2026-11-16T09:00:00.000Z",
+    "status": "published",
+    "featured": false,
+    "readingTimeMinutes": 9,
+    "seo": {
+      "title": "Next.js Performance: Images, JavaScript, Streaming and Measurement",
+      "description": "Improve perceived and measured performance in Next.js with optimized images, narrow client boundaries, and production profiling.",
+      "keywords": [
+        "Next.js performance",
+        "next/image",
+        "Core Web Vitals",
+        "JavaScript bundle",
+        "streaming"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "Performance work should begin with an observed user problem, not an optimization trend. Identify the slow route or interaction, reproduce it under realistic network and device conditions, and capture a baseline before changing the application."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Treat images as part of the page architecture"
+      },
+      {
+        "type": "paragraph",
+        "text": "Large editorial covers often dominate the initial visual payload. Use next/image with accurate width and height, meaningful alt text, and a sizes value that matches the rendered layout. Prioritize the actual above-the-fold hero image when appropriate; allow below-the-fold images to load lazily. Avoid downloading a 3000-pixel source for a small card."
+      },
+      {
+        "type": "code",
+        "language": "tsx",
+        "filename": "article-cover.tsx",
+        "code": "import Image from \"next/image\";\n\ntype Props = { title: string; imageUrl: string; imageAlt: string };\n\nexport function ArticleCover({ title, imageUrl, imageAlt }: Props) {\n  return (\n    <Image\n      src={imageUrl}\n      alt={imageAlt}\n      width={1600}\n      height={900}\n      sizes=\"(max-width: 700px) 100vw, (max-width: 1200px) 80vw, 1100px\"\n      priority={false}\n    />\n  );\n}"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Keep JavaScript proportional to interaction"
+      },
+      {
+        "type": "paragraph",
+        "text": "Review the client import graph and remove unnecessary client boundaries. A static article page generally does not need client-side state. Search, menus, and filters do; keep those behaviors inside their smallest useful interactive components. Do not optimize by guesswork: inspect the production bundle and verify that a change reduced delivered JavaScript rather than only moving code between files."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Improve perceived readiness"
+      },
+      {
+        "type": "paragraph",
+        "text": "Use streaming and section-level Suspense when independent parts of the page resolve at different times. Provide stable skeleton dimensions to reduce layout shifts. Avoid blocking a useful page heading on a secondary widget or feed when the layout can safely stream those regions independently."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Create a repeatable measurement loop"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Capture a baseline on the production build, not only the development server.",
+          "Test representative routes on mobile and desktop viewports.",
+          "Record loading, interaction, and layout stability observations.",
+          "Change one important factor at a time where possible.",
+          "Re-run the same scenario and compare the result.",
+          "Keep the improvement only when it benefits real user experience without creating a larger regression elsewhere."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "note",
+        "title": "A useful engineering rule",
+        "text": "Do not claim a page is fast because it feels fast on a developer laptop. Measure the shipped application under repeatable conditions and inspect real-user signals when the deployment has enough traffic."
+      }
+    ],
+    "relatedPostSlugs": [
+      "server-and-client-components-with-intent",
+      "streaming-pages-with-suspense",
+      "route-design-metadata-and-discoverability"
+    ],
+    "hi": {
+      "title": "Next.js पेज प्रदर्शन को मापना",
+      "subtitle": "Web Vitals, इमेज ऑप्टिमाइजेशन और फ़ॉन्ट लोडिंग की सर्वोत्तम प्रथाएं।",
+      "excerpt": "next/image और next/font के साथ लेआउट शिफ्ट कम करने और लोडिंग समय सुधारने के व्यावहारिक तरीके।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "प्रदर्शन को मापना उतना ही महत्वपूर्ण है जितना उसे बनाना। कोर वेब वाइटल्स पर नियमित नज़र रखें।"
+        }
+      ]
+    }
+  },
+  {
+    "id": "post-009",
+    "slug": "drafting-an-enterprise-nextjs-review-checklist",
+    "title": "An Enterprise Next.js Review Checklist",
+    "subtitle": "A draft field guide for reviewing architecture, runtime behavior, security, and operability.",
+    "excerpt": "A structured review checklist covering route design, server boundaries, caching, metadata, error handling, and performance evidence.",
+    "category": {
+      "slug": "engineering-practice",
+      "name": "Engineering Practice"
+    },
+    "tags": [
+      "Code Review",
+      "Architecture",
+      "Reliability",
+      "Next.js"
+    ],
+    "author": "Field Notes Engineering",
+    "authorId": "field-notes-engineering",
+    "authorRole": "Editorial engineering team",
+    "coverImage": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=85",
+    "coverImageAlt": "A team gathered around a table for a collaborative review meeting",
+    "coverImageSource": "Unsplash",
+    "coverImageWidth": 1600,
+    "coverImageHeight": 900,
+    "publishedAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-03T09:00:00.000Z",
+    "status": "draft",
+    "featured": false,
+    "readingTimeMinutes": 7,
+    "seo": {
+      "title": "Enterprise Next.js Review Checklist",
+      "description": "A draft checklist for reviewing Next.js App Router applications across architecture, security, caching, and performance.",
+      "keywords": [
+        "Next.js review checklist",
+        "enterprise Next.js",
+        "application architecture"
+      ]
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "This draft collects the questions reviewers should ask before approving a significant application change. It is not a substitute for threat modeling, accessibility review, or production testing; it is a repeatable starting point for those conversations."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Architecture and framework use"
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Are route files focused on resolving route state and composing UI?",
+          "Are Server Components used by default where browser interactivity is not required?",
+          "Are Client Component boundaries narrow and understandable?",
+          "Are server-only modules protected from client imports?",
+          "Are asynchronous route params awaited correctly?"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Reliability and security"
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Are all mutation inputs validated on the server?",
+          "Does each mutation independently enforce authorization?",
+          "Are missing resources handled with notFound() rather than generic errors?",
+          "Do loading and error states provide useful user feedback?",
+          "Are secrets and private data excluded from client props and public metadata?"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Performance and discoverability"
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Are image dimensions, alt text, and responsive sizes specified?",
+          "Are cache tags and invalidation paths documented?",
+          "Are canonical metadata and social previews generated from trusted values?",
+          "Does the sitemap include only public published content?",
+          "Has the production build been measured under realistic conditions?"
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "note",
+        "title": "Publication status",
+        "text": "This post is intentionally a draft. The public article query should omit it until its status changes to published."
+      }
+    ],
+    "relatedPostSlugs": [
+      "designing-a-maintainable-nextjs-architecture",
+      "securing-mutations-with-server-actions",
+      "measuring-nextjs-page-performance"
+    ],
+    "hi": {
+      "title": "एंटरप्राइज़ Next.js समीक्षा चेकलिस्ट",
+      "subtitle": "प्रोडक्शन परिनियोजन से पहले सुरक्षा, कैशिंग और आर्किटेक्चर की जांच।",
+      "excerpt": "एक पूर्ण प्रोडक्शन रिलीज़ से पहले टीमों के लिए व्यावहारिक समीक्षा सूची।",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "प्रोडक्शन में जाने से पहले सुनिश्चित करें कि सभी सर्वर सीमाएं सुरक्षित हैं, कैश नीतियां स्पष्ट हैं और त्रुटि सीमाएं सही ढंग से काम कर रही हैं।"
+        }
+      ]
+    }
+  }
+]

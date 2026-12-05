@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  cacheLife: {
+    blog: {
+      stale: 300,
+      revalidate: 1800,
+      expire: 86400,
+    },
+  },
   partialPrefetching: true,
   reactCompiler: true,
   images: {

@@ -1,11 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { getDictionary, getLocale } from "@/lib/i18n";
 
 export function AboutSection() {
+  const params = useParams<{ lang?: string }>();
+  const lang = getLocale(params?.lang);
+  const dict = getDictionary(lang);
   return (
     <section id="about" className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -39,25 +44,19 @@ export function AboutSection() {
             className="lg:col-span-6"
           >
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-              01 / About the Journal
+              {dict.aboutBadge}
             </span>
             <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-              A calm reading space,{" "}
+              {dict.aboutTitle}{" "}
               <span className="font-serif italic font-normal">
-                backed by modern architecture.
+                {dict.aboutTitleItalic}
               </span>
             </h2>
             <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Field Notes brings together a distraction-free public reading
-              experience and a dedicated Editorial Studio. Visitors can browse
-              published articles, search topics interactively, and open
-              contextual article previews without losing their place.
+              {dict.aboutP1}
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Under the hood, it demonstrates Next.js 16 App Router patterns:
-              Server Components, Server Actions, a controlled Data Access Layer,
-              Parallel &amp; Intercepting Routes, and bilingual English/Hindi
-              routing.
+              {dict.aboutP2}
             </p>
 
             <div className="mt-8 grid grid-cols-2 gap-6 border-t border-border/70 pt-8">
@@ -66,7 +65,7 @@ export function AboutSection() {
                   EN / HI
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  Locale-aware routing via proxy.ts
+                  {dict.aboutStat1Desc}
                 </div>
               </div>
               <div>
@@ -74,16 +73,16 @@ export function AboutSection() {
                   RSC + DAL
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  Server-rendered &amp; validated mutations
+                  {dict.aboutStat2Desc}
                 </div>
               </div>
             </div>
 
             <Link
-              href="#services"
+              href={`/${lang}#services`}
               className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
             >
-              <span>Explore our capabilities</span>
+              <span>{dict.aboutCta}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>

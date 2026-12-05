@@ -6,8 +6,6 @@ import {
   Zap,
   Shield,
   Compass,
-  Code2,
-  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 import Link from "next/link";

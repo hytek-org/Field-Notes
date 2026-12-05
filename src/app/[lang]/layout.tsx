@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import {
   Inter,
   Plus_Jakarta_Sans,
   Playfair_Display,
   Geist_Mono,
+  Noto_Sans_Devanagari,
 } from "next/font/google";
-import "./globals.css";
+import { notFound } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
+import { isLocale, locales } from "@/lib/i18n";
+import "../globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -34,10 +38,23 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-devanagari",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Field Notes — Ideas, stories, and practical notes worth keeping",
+  title: {
+    default: "Field Notes",
+    template: "%s | Field Notes",
+  },
   description:
-    "A thoughtful digital publishing platform and blog application built with Next.js 16, React 19, Server Components, and an integrated Editorial Studio.",
+    "Ideas, stories, and practical notes worth keeping. An independent digital publication on software architecture, design, and engineering craft.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
   icons: {
     icon: "/images/logo.png",
     shortcut: "/images/logo.png",
@@ -45,21 +62,41 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+type RootLayoutProps = {
+  children: ReactNode;
+  params: Promise<{ lang: string }>;
+};
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({
+  children,
+  params,
+}: RootLayoutProps) {
+  const { lang } = await params;
+
+  if (!isLocale(lang)) {
+    notFound();
+  }
+
   return (
     <html
-      lang="en"
+      lang={lang}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={cn(
-        "h-full scroll-smooth antialiased",
+        "h-full antialiased",
         inter.variable,
         plusJakarta.variable,
         playfair.variable,
         geistMono.variable,
+        notoDevanagari.variable,
         "font-sans",
       )}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-foreground selection:text-background">
+      <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

@@ -2,10 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Play, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { getDictionary, getLocale } from "@/lib/i18n";
 
 export function HeroSection() {
+  const params = useParams<{ lang?: string }>();
+  const lang = getLocale(params?.lang);
+  const dict = getDictionary(lang);
   return (
     <section
       id="home"
@@ -31,9 +36,9 @@ export function HeroSection() {
               className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/70 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-md"
             >
               <Sparkles className="h-3.5 w-3.5 text-foreground" />
-              <span>Next.js 16 &amp; React 19 Publishing Platform</span>
+              <span>{dict.heroBadge}</span>
               <span className="h-1 w-1 rounded-full bg-border" />
-              <span className="text-foreground">EN / HI Locales</span>
+              <span className="text-foreground">{dict.heroBadgeRight}</span>
             </motion.div>
 
             <motion.h1
@@ -42,9 +47,9 @@ export function HeroSection() {
               transition={{ duration: 0.6, delay: 0.08, ease: "easeOut" }}
               className="mt-7 font-display text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl md:text-6xl lg:text-[4.25rem] lg:leading-[1.04]"
             >
-              Ideas, stories, and practical notes{" "}
+              {dict.heroTitle}{" "}
               <span className="font-serif italic font-normal text-foreground/90">
-                worth keeping.
+                {dict.heroTitleItalic}
               </span>
             </motion.h1>
 
@@ -54,10 +59,7 @@ export function HeroSection() {
               transition={{ duration: 0.6, delay: 0.16, ease: "easeOut" }}
               className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
             >
-              Field Notes is a thoughtful, full-stack blog and digital
-              publishing platform. Explore curated essays on design, work, and
-              creativity—or step into the Editorial Studio to write, validate,
-              and publish new articles.
+              {dict.heroDesc}
             </motion.p>
 
             {/* CTAs */}
@@ -68,21 +70,21 @@ export function HeroSection() {
               className="mt-9 flex flex-wrap items-center gap-4"
             >
               <Link
-                href="#portfolio"
+                href={`/${lang}/blog`}
                 className="group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-sm font-medium text-background shadow-lg shadow-foreground/10 transition-all hover:opacity-90 active:scale-[0.98]"
               >
-                <span>Explore the Journal</span>
+                <span>{dict.heroPrimaryCta}</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
 
               <Link
-                href="#showcase"
+                href={`/${lang}#showcase`}
                 className="inline-flex items-center gap-2.5 rounded-full border border-border/80 bg-card/80 px-6 py-3.5 text-sm font-medium text-foreground backdrop-blur-sm transition-all hover:border-foreground/30 hover:bg-muted/60"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-foreground/10 text-foreground">
                   <Play className="h-2.5 w-2.5 fill-current" />
                 </span>
-                <span>Inspect Architecture</span>
+                <span>{dict.heroSecondaryCta}</span>
               </Link>
             </motion.div>
 
@@ -110,7 +112,7 @@ export function HeroSection() {
                     />
                   ))}
                 </div>
-                <span>Trusted by 40+ product leaders</span>
+                <span>{dict.heroTrust1}</span>
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -119,12 +121,12 @@ export function HeroSection() {
                     <Star key={i} className="h-3.5 w-3.5 fill-current" />
                   ))}
                 </div>
-                <span>4.98/5 partner satisfaction</span>
+                <span>{dict.heroTrust2}</span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-foreground" />
-                <span>WCAG AA &amp; 100 Lighthouse</span>
+                <span>{dict.heroTrust3}</span>
               </div>
             </motion.div>
           </div>
@@ -157,10 +159,10 @@ export function HeroSection() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                      Editorial Pipeline
+                      {dict.heroCardLabel}
                     </p>
                     <p className="mt-0.5 font-display text-lg font-semibold text-foreground">
-                      RSC + Server Actions
+                      {dict.heroCardValue}
                     </p>
                   </div>
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground text-background">
