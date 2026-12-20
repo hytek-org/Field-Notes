@@ -60,7 +60,7 @@ function ArticleFallback() {
       <div className="h-4 w-32 animate-pulse rounded-full bg-muted" />
       <div className="mt-8 h-12 w-3/4 animate-pulse rounded-2xl bg-muted" />
       <div className="mt-4 h-6 w-full animate-pulse rounded-2xl bg-muted" />
-      <div className="mt-10 aspect-[16/9] w-full animate-pulse rounded-[28px] bg-muted" />
+      <div className="mt-10 aspect-video w-full animate-pulse rounded-[28px] bg-muted" />
     </div>
   );
 }
@@ -148,7 +148,7 @@ async function ArticleContent({
 
       {/* Hero Media */}
       <figure className="mt-10">
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[28px] bg-muted">
+        <div className="relative aspect-video w-full overflow-hidden rounded-[28px] bg-muted">
           <Image
             src={post.coverImage}
             alt={post.coverImageAlt || post.title}
@@ -169,7 +169,7 @@ async function ArticleContent({
 
       {/* Article Body */}
       <div className="mt-12">
-        <ArticleBlocks blocks={post.content} />
+        <ArticleBlocks blocks={post.content} doc={post.doc} />
       </div>
 
       {/* Tags */}

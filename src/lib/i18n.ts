@@ -28,6 +28,11 @@ const dictionaries = {
     publish: "Publish",
     unpublish: "Unpublish",
     delete: "Delete",
+    deleteTitle: "Delete this article?",
+    deleteDescription:
+      "This article will be permanently deleted. This action cannot be undone.",
+    cancel: "Cancel",
+    confirmDelete: "Yes, delete",
     editorialStudio: "Editorial Studio",
     publicSite: "Public site",
     totalArticles: "total articles",
@@ -111,6 +116,11 @@ const dictionaries = {
     publish: "प्रकाशित करें",
     unpublish: "अप्रकाशित करें",
     delete: "हटाएं",
+    deleteTitle: "क्या आप यह लेख हटाना चाहते हैं?",
+    deleteDescription:
+      "यह लेख स्थायी रूप से हटा दिया जाएगा। इस कार्रवाई को पूर्ववत नहीं किया जा सकता।",
+    cancel: "रद्द करें",
+    confirmDelete: "हां, हटाएं",
     editorialStudio: "संपादकीय स्टूडियो",
     publicSite: "सार्वजनिक साइट",
     totalArticles: "कुल लेख",

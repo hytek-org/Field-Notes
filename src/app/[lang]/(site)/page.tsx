@@ -9,7 +9,7 @@ function EditorialSkeleton() {
   return (
     <div className="space-y-16">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="aspect-[16/10] animate-pulse rounded-[28px] bg-muted lg:col-span-7" />
+        <div className="aspect-16/10 animate-pulse rounded-[28px] bg-muted lg:col-span-7" />
         <div className="space-y-4 lg:col-span-5">
           <div className="h-4 w-24 animate-pulse rounded-full bg-muted" />
           <div className="h-10 w-full animate-pulse rounded-2xl bg-muted" />
@@ -39,20 +39,22 @@ async function EditorialHomeContent({ lang }: { lang: string }) {
   const secondaryFeatured = featured
     .filter((p) => p.id !== leadPost.id)
     .slice(0, 2);
-  const usedIds = new Set([
-    leadPost.id,
-    ...secondaryFeatured.map((p) => p.id),
-  ]);
+  const usedIds = new Set([leadPost.id, ...secondaryFeatured.map((p) => p.id)]);
   const latestPosts = posts.filter((p) => !usedIds.has(p.id)).slice(0, 4);
 
   const categories = Array.from(
     new Map(posts.map((p) => [p.category.slug, p.category])).values(),
   );
 
-  const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(
-      new Date(iso),
-    );
+const formatDate = (iso: string) => {
+  const locale = Intl.DateTimeFormat.supportedLocalesOf([lang]).length
+    ? lang
+    : "en";
+
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+  }).format(new Date(iso));
+};
 
   return (
     <div className="space-y-20 md:space-y-28">
@@ -61,7 +63,7 @@ async function EditorialHomeContent({ lang }: { lang: string }) {
         <article className="group grid grid-cols-1 items-center gap-8 border-t border-border pt-10 lg:grid-cols-12 lg:gap-12">
           <Link
             href={`/${lang}/blog/${leadPost.slug}`}
-            className="relative aspect-[16/10] w-full overflow-hidden rounded-[28px] bg-muted lg:col-span-7"
+            className="relative aspect-16/10 w-full overflow-hidden rounded-[28px] bg-muted lg:col-span-7"
           >
             <Image
               src={leadPost.coverImage}
@@ -78,7 +80,10 @@ async function EditorialHomeContent({ lang }: { lang: string }) {
             <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-primary">
               <span>{leadPost.category.name}</span>
               <span className="text-border">/</span>
-              <time dateTime={leadPost.publishedAt} className="text-muted-foreground">
+              <time
+                dateTime={leadPost.publishedAt}
+                className="text-muted-foreground"
+              >
                 {formatDate(leadPost.publishedAt)}
               </time>
             </div>
@@ -101,8 +106,7 @@ async function EditorialHomeContent({ lang }: { lang: string }) {
 
             <div className="mt-6 flex items-center justify-between border-t border-border pt-5 text-xs text-muted-foreground">
               <span>
-                {leadPost.author} · {leadPost.readingTimeMinutes}{" "}
-                {dict.minRead}
+                {leadPost.author} · {leadPost.readingTimeMinutes} {dict.minRead}
               </span>
               <Link
                 href={`/${lang}/blog/${leadPost.slug}`}
@@ -140,7 +144,7 @@ async function EditorialHomeContent({ lang }: { lang: string }) {
               <article key={post.id} className="group flex flex-col">
                 <Link
                   href={`/${lang}/blog/${post.slug}`}
-                  className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-muted"
+                  className="relative aspect-16/10 w-full overflow-hidden rounded-3xl bg-muted"
                 >
                   <Image
                     src={post.coverImage}
@@ -323,7 +327,7 @@ export default async function HomePage({
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
           {dict.heroBadge}
         </p>
-        <h1 className="mt-4 font-display text-4xl font-medium tracking-[-0.025em] text-foreground text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+        <h1 className="mt-4 font-display text-4xl font-medium tracking-tight text-foreground text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
           {dict.heroTitle}{" "}
           <span className="font-serif italic font-normal text-foreground/85">
             {dict.heroTitleItalic}

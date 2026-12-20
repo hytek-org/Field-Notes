@@ -1,8 +1,18 @@
-import type { ArticleBlock } from "@/types/post";
+import type { ArticleBlock, TiptapDoc } from "@/types/post";
 import { CodeBlock } from "@/components/code-block";
+import { TiptapDocRenderer } from "@/components/tiptap-doc-renderer";
 import { cn } from "@/lib/utils";
 
-export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
+export function ArticleBlocks({
+  blocks,
+  doc,
+}: {
+  blocks: ArticleBlock[];
+  doc?: TiptapDoc;
+}) {
+  if (doc && doc.content.length > 0) {
+    return <TiptapDocRenderer doc={doc} />;
+  }
   return (
     <div className="prose prose-neutral dark:prose-invert max-w-[68ch] prose-headings:font-display prose-headings:font-medium prose-headings:tracking-tight prose-p:leading-[1.8] prose-p:text-foreground/85 prose-a:text-primary prose-a:underline-offset-4 prose-li:leading-[1.75] prose-li:text-foreground/85">
       {blocks.map((block, index) => {

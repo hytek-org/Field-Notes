@@ -1,3 +1,21 @@
+export type TiptapMark = {
+  type: string;
+  attrs?: Record<string, unknown>;
+};
+
+export type TiptapNode = {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: TiptapNode[];
+  marks?: TiptapMark[];
+  text?: string;
+};
+
+export type TiptapDoc = {
+  type: "doc";
+  content: TiptapNode[];
+};
+
 export type ArticleBlock =
   | { type: "paragraph"; text: string }
   | { type: "heading"; level: 2 | 3; text: string }
@@ -49,11 +67,14 @@ export type BlogPost = {
     keywords: string[];
   };
   content: ArticleBlock[];
+  doc?: TiptapDoc;
+  schemaVersion?: number;
   relatedPostSlugs: string[];
   hi?: {
     title: string;
     subtitle?: string;
     excerpt: string;
     content: ArticleBlock[];
+    doc?: TiptapDoc;
   };
 };

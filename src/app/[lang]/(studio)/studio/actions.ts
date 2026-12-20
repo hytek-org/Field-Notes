@@ -3,6 +3,14 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  extractDocPlainText,
+  tiptapDocToArticleBlocks,
+} from "@/lib/editor-serialization";
+import {
+  isSafeUrl,
+  validateAndSanitizeTiptapDoc,
+} from "@/lib/editor-validation";
+import {
   createPost,
   deletePost,
   togglePostStatus,
@@ -28,13 +36,37 @@ function validatePostFields(formData: FormData) {
   const hiTitle = readText(formData, "hiTitle");
   const hiSubtitle = readText(formData, "hiSubtitle");
   const hiExcerpt = readText(formData, "hiExcerpt");
-  const hiContent = readText(formData, "hiContent");
   const categoryName = readText(formData, "categoryName");
   const tagsRaw = readText(formData, "tags");
   const coverImage = readText(formData, "coverImage");
   const status = readText(formData, "status") === "draft" ? "draft" : "published";
   const featured = formData.get("featured") === "on";
-  const content = readText(formData, "content");
+  const rawDoc = readText(formData, "docJson");
+  const rawHiDoc = readText(formData, "hiDocJson");
+
+  let doc = undefined;
+  if (rawDoc) {
+    try {
+      doc = validateAndSanitizeTiptapDoc(JSON.parse(rawDoc)) ?? undefined;
+    } catch {
+      doc = undefined;
+    }
+  }
+
+  let hiDoc = undefined;
+  if (rawHiDoc) {
+    try {
+      hiDoc = validateAndSanitizeTiptapDoc(JSON.parse(rawHiDoc)) ?? undefined;
+    } catch {
+      hiDoc = undefined;
+    }
+  }
+
+  const fallbackContent = readText(formData, "content");
+  const content = doc ? extractDocPlainText(doc) : fallbackContent;
+  const parsedBlocks = doc ? tiptapDocToArticleBlocks(doc) : undefined;
+  const hiParsedBlocks = hiDoc ? tiptapDocToArticleBlocks(hiDoc) : undefined;
+  const hiContent = hiDoc ? extractDocPlainText(hiDoc) : readText(formData, "hiContent");
 
   const fieldErrors: Record<string, string> = {};
 
@@ -48,6 +80,11 @@ function validatePostFields(formData: FormData) {
 
   if (content.length < 30) {
     fieldErrors.content = "Article body must contain at least 30 characters.";
+  }
+
+  if (coverImage && !isSafeUrl(coverImage)) {
+    fieldErrors.coverImage =
+      "Cover image URL must use https://, http://, or a relative / path.";
   }
 
   const tags = tagsRaw
@@ -64,12 +101,16 @@ function validatePostFields(formData: FormData) {
       hiSubtitle,
       hiExcerpt,
       hiContent,
+      hiDoc,
+      hiParsedBlocks,
       categoryName,
       tags,
       coverImage,
       status: status as "draft" | "published",
       featured,
       content,
+      doc,
+      parsedBlocks,
     },
     fieldErrors,
   };

@@ -20,23 +20,24 @@
     "authorId": "field-notes-engineering",
     "authorRole": "Editorial engineering team",
     "coverImage": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=85",
-    "coverImageAlt": "A calm, organized modern workspace with desks and natural light",
+    "coverImageAlt": "Cover image for Designing a Maintainable Next.js Architecture",
     "coverImageSource": "Unsplash",
     "coverImageWidth": 1600,
     "coverImageHeight": 900,
     "publishedAt": "2026-11-28T09:00:00.000Z",
-    "updatedAt": "2026-12-02T09:00:00.000Z",
+    "updatedAt": "2026-12-20T11:53:42.722Z",
     "status": "published",
     "featured": true,
-    "readingTimeMinutes": 9,
+    "readingTimeMinutes": 3,
     "seo": {
-      "title": "Maintainable Next.js Architecture: App Router Boundaries",
-      "description": "Learn how to structure a growing Next.js App Router codebase with clear route, feature, and server-only boundaries.",
+      "title": "Designing a Maintainable Next.js Architecture",
+      "description": "A practical architecture for keeping routes thin, server capabilities contained, and feature code understandable as a Next.js application grows.",
       "keywords": [
-        "Next.js architecture",
-        "App Router structure",
-        "Server Components",
-        "TypeScript architecture"
+        "Next.js 16",
+        "App Router",
+        "Architecture",
+        "TypeScript",
+        "Maintainability"
       ]
     },
     "content": [
@@ -74,9 +75,9 @@
       },
       {
         "type": "code",
-        "language": "text",
-        "filename": "suggested-structure.txt",
-        "code": "src/\n  app/\n    (public)/blog/[slug]/page.tsx\n    (public)/blog/loading.tsx\n    (public)/blog/error.tsx\n    studio/articles/page.tsx\n  features/\n    articles/\n      article.types.ts\n      article.queries.ts\n      article.validation.ts\n      article-card.tsx\n      article-detail.tsx\n  components/\n    site-header.tsx\n    page-container.tsx\n  lib/\n    site-config.ts"
+        "language": "markdown",
+        "filename": "suggested-structure.md",
+        "code": "src/\n  app/\n    (public)/blog/[slug]/page.tsx\n    (public)/blog/loading.tsx\n    (public)/blog/error.tsx\n    studio/articles/page.tsx\n  features/\n    articles/\n      article.types.ts\n      article.queries.ts\n      article.validation.ts\n      article-card.tsx\n      article-detail.tsx\n  components/\n    site-header.tsx\n    page-container.tsx\n  lib/\n    site-config.ts\n\n"
       },
       {
         "type": "heading",
@@ -90,8 +91,8 @@
       {
         "type": "callout",
         "tone": "note",
-        "title": "The JSON-data constraint",
-        "text": "For this teaching project, a local JSON file is a useful read-only content source. Treat it as seeded sample content, not as a durable multi-user write store. A deployed serverless application cannot rely on writes to its local project files persisting across instances or deployments."
+        "title": "Note",
+        "text": "The JSON-data constraint: For this teaching project, a local JSON file is a useful read-only content source. Treat it as seeded sample content, not as a durable multi-user write store. A deployed serverless application cannot rely on writes to its local project files persisting across instances or deployments."
       },
       {
         "type": "heading",
@@ -137,8 +138,363 @@
           "type": "paragraph",
           "text": "App Router में app फ़ोल्डर URL सेगमेंट और विशेष फ़ाइलों को परिभाषित करता है। page.tsx को केवल रूट संयोजन तक सीमित रखें और व्यावसायिक नियमों को अलग रखें।"
         }
+      ],
+      "doc": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "एंटरप्राइज़ आर्किटेक्चर केवल फ़ोल्डर के नाम रखने की प्रतियोगिता नहीं है। यह ज़िम्मेदारियों का सोच-समझकर किया गया विभाजन है ताकि हर बदलाव का एक स्पष्ट स्थान हो और संवेदनशील क्षमताएं सर्वर पर ही रहें।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "फ्रेमवर्क की सीमाओं से शुरुआत करें"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "App Router में app फ़ोल्डर URL सेगमेंट और विशेष फ़ाइलों को परिभाषित करता है। page.tsx को केवल रूट संयोजन तक सीमित रखें और व्यावसायिक नियमों को अलग रखें।"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Enterprise architecture is not a folder naming contest. It is the deliberate placement of responsibilities so that a change has an obvious home, sensitive capabilities stay on the server, and teams can understand the impact of a modification before making it."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Start with framework boundaries"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "In the App Router, folders under app describe URL segments and special files define framework behavior. Keep page.tsx focused on composing a route: resolve its parameters, call the appropriate application function, and render the result. Avoid turning a page into the place where business rules, data selection, formatting, and interactive state all accumulate."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "app owns route composition, layouts, loading states, error boundaries, and metadata."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "features owns cohesive user-facing capabilities such as articles, search, and editorial workflows."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "server-only modules own access to private configuration and server-side data functions."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "components owns genuinely reusable presentation primitives, not every component in the application."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Use vertical feature boundaries"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A feature folder should group the pieces that change together. An articles feature might contain article queries, article types, validation functions, and article-specific view components. This reduces the need to navigate through unrelated global folders whenever one capability changes. Keep cross-feature imports intentional; shared code should represent a stable concept rather than simply being code used twice."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "language": "markdown",
+            "filename": "suggested-structure.md"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "src/\n  app/\n    (public)/blog/[slug]/page.tsx\n    (public)/blog/loading.tsx\n    (public)/blog/error.tsx\n    studio/articles/page.tsx\n  features/\n    articles/\n      article.types.ts\n      article.queries.ts\n      article.validation.ts\n      article-card.tsx\n      article-detail.tsx\n  components/\n    site-header.tsx\n    page-container.tsx\n  lib/\n    site-config.ts\n\n"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Make server-only code explicit"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A module that reads private environment variables or accesses the filesystem should declare its server-only intent. This creates a clear architectural signal and helps prevent that module from being pulled into a Client Component import graph. Do not pass server resources to the browser; pass only the serializable data needed to render the interface."
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": null
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The JSON-data constraint: ",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "For this teaching project, a local JSON file is a useful read-only content source. Treat it as seeded sample content, not as a durable multi-user write store. A deployed serverless application cannot rely on writes to its local project files persisting across instances or deployments."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Architecture review questions"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Can a reviewer identify the route entry point quickly?"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Can browser-interactive code be found without reading the entire feature?"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Are private capabilities isolated from client imports?"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Does each module have one clear reason to change?"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Can the data source be replaced without rewriting the route UI?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A good architecture makes the common path easy and the dangerous path difficult. Prefer a small number of enforceable boundaries over a large number of abstract layers that merely rename function calls."
+            }
+          ]
+        }
       ]
-    }
+    },
+    "schemaVersion": 1
   },
   {
     "id": "post-002",

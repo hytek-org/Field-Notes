@@ -20,6 +20,11 @@ test("resolveSupportedLanguage maps common aliases", () => {
   assert.equal(resolveSupportedLanguage("shell"), "bash");
   assert.equal(resolveSupportedLanguage("yml"), "yaml");
   assert.equal(resolveSupportedLanguage("py"), "python");
+  assert.equal(resolveSupportedLanguage("c++"), "cpp");
+  assert.equal(resolveSupportedLanguage("c#"), "csharp");
+  assert.equal(resolveSupportedLanguage("golang"), "go");
+  assert.equal(resolveSupportedLanguage("rs"), "rust");
+  assert.equal(resolveSupportedLanguage("docker"), "dockerfile");
   assert.equal(resolveSupportedLanguage("plaintext"), "text");
 });
 

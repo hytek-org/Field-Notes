@@ -3,40 +3,23 @@
 import * as React from "react";
 import { useActionState } from "react";
 import Link from "next/link";
-import { Clock, FileText, Globe, ImageIcon, Tag } from "lucide-react";
-import type { BlogPost } from "@/types/post";
+import { Globe, ImageIcon, Tag } from "lucide-react";
+import type { BlogPost, TiptapDoc } from "@/types/post";
 import {
   createStudioPostAction,
   updateStudioPostAction,
   type PostFormState,
 } from "@/app/[lang]/(studio)/studio/actions";
+import { articleBlocksToTiptapDoc } from "@/lib/editor-serialization";
+import { ArticleEditor } from "@/components/editor/article-editor";
+import { EditorSaveStatus } from "@/components/editor/editor-save-status";
+import { useEditorAutosave } from "@/hooks/use-editor-autosave";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "./ui/checkbox";
 
 const initialState: PostFormState = {
   message: "",
 };
-
-function blocksToText(blocks?: BlogPost["content"]): string {
-  if (!blocks) return "";
-  return blocks
-    .map((block) => {
-      if (block.type === "paragraph" || block.type === "heading") {
-        return block.text;
-      }
-      if (block.type === "list") {
-        return block.items.join("\n");
-      }
-      if (block.type === "code") {
-        return block.code;
-      }
-      if (block.type === "callout") {
-        return `${block.title}: ${block.text}`;
-      }
-      return "";
-    })
-    .filter(Boolean)
-    .join("\n\n");
-}
 
 export function StudioPostForm({
   lang,
@@ -50,45 +33,127 @@ export function StudioPostForm({
   const [state, formAction, pending] = useActionState(action, initialState);
 
   const [activeTab, setActiveTab] = React.useState<"en" | "hi">("en");
-  const [bodyText, setBodyText] = React.useState(() =>
-    blocksToText(post?.content),
+  const [title, setTitle] = React.useState(post?.title ?? "");
+  const [subtitle, setSubtitle] = React.useState(post?.subtitle ?? "");
+  const [excerpt, setExcerpt] = React.useState(post?.excerpt ?? "");
+
+  const [hiTitle, setHiTitle] = React.useState(post?.hi?.title ?? "");
+  const [hiSubtitle, setHiSubtitle] = React.useState(post?.hi?.subtitle ?? "");
+  const [hiExcerpt, setHiExcerpt] = React.useState(post?.hi?.excerpt ?? "");
+
+  const [doc, setDoc] = React.useState<TiptapDoc>(() =>
+    post?.doc
+      ? post.doc
+      : post?.content
+        ? articleBlocksToTiptapDoc(post.content)
+        : { type: "doc", content: [{ type: "paragraph", content: [] }] },
+  );
+
+  const [hiDoc, setHiDoc] = React.useState<TiptapDoc>(() =>
+    post?.hi?.doc
+      ? post.hi.doc
+      : post?.hi?.content
+        ? articleBlocksToTiptapDoc(post.hi.content)
+        : { type: "doc", content: [{ type: "paragraph", content: [] }] },
+  );
+
+  const [tagsText, setTagsText] = React.useState(
+    post?.tags.join(", ") ?? "Next.js 16, Architecture",
   );
   const [coverUrl, setCoverUrl] = React.useState(
     post?.coverImage ??
       "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=85",
   );
+  const [coverError, setCoverError] = React.useState(false);
   const [status, setStatus] = React.useState<"published" | "draft">(
     post?.status ?? "published",
   );
 
-  const wordCount = React.useMemo(() => {
-    const trimmed = bodyText.trim();
-    return trimmed ? trimmed.split(/\s+/).length : 0;
-  }, [bodyText]);
-  const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+  const parsedTags = React.useMemo(
+    () =>
+      tagsText
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+    [tagsText],
+  );
+
+  const {
+    state: autosaveState,
+    scheduleSave,
+    retry: retryAutosave,
+  } = useEditorAutosave({
+    postId: post?.id,
+    initialUpdatedAt: post?.updatedAt,
+    enabled: isEditing,
+  });
+
+  const triggerAutosave = React.useCallback(
+    (overrides?: { nextDoc?: TiptapDoc; nextHiDoc?: TiptapDoc }) => {
+      if (!isEditing) return;
+      scheduleSave({
+        title,
+        subtitle,
+        excerpt,
+        doc: overrides?.nextDoc ?? doc,
+        hiTitle,
+        hiSubtitle,
+        hiExcerpt,
+        hiDoc: overrides?.nextHiDoc ?? hiDoc,
+      });
+    },
+    [
+      isEditing,
+      scheduleSave,
+      title,
+      subtitle,
+      excerpt,
+      doc,
+      hiTitle,
+      hiSubtitle,
+      hiExcerpt,
+      hiDoc,
+    ],
+  );
+
+  const statusLabel = !isEditing
+    ? status === "published"
+      ? "Ready to publish"
+      : "New draft"
+    : status === "published"
+      ? "Published"
+      : "Draft";
 
   return (
     <form
       action={formAction}
-      className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start"
+      className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start"
     >
       <input type="hidden" name="lang" value={lang} />
       {post && <input type="hidden" name="id" value={post.id} />}
       <input type="hidden" name="status" value={status} />
+      <input type="hidden" name="docJson" value={JSON.stringify(doc)} />
+      <input type="hidden" name="hiDocJson" value={JSON.stringify(hiDoc)} />
 
-      {/* Left Main Writing Canvas */}
-      <div className="space-y-6 lg:col-span-8">
-        {/* Language & Telemetry Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-          <div className="flex items-center gap-1.5">
+      {/* Primary Writing Workspace */}
+      <div className="min-w-0 space-y-6">
+        {/* Segmented Language Switcher + Autosave */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">
+          <div
+            role="tablist"
+            aria-label="Article language"
+            className="inline-flex rounded-lg border border-border/70 bg-muted/40 p-1"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === "en"}
               onClick={() => setActiveTab("en")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200",
+                "inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
                 activeTab === "en"
-                  ? "bg-foreground text-background"
-                  : "border border-border/60 bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Globe className="h-3.5 w-3.5" />
@@ -96,364 +161,385 @@ export function StudioPostForm({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === "hi"}
               onClick={() => setActiveTab("hi")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200",
+                "inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
                 activeTab === "hi"
-                  ? "bg-foreground text-background"
-                  : "border border-border/60 bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <span>हिंदी (HI)</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-4 font-mono text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <FileText className="h-3.5 w-3.5" />
-              {wordCount} words
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" />
-              {readMinutes} min read
-            </span>
-          </div>
-        </div>
-
-        {/* English Editor Surface */}
-        <div
-          className={cn(
-            "space-y-6 rounded-[28px] border border-border/60 bg-card p-6 sm:p-8",
-            activeTab !== "en" && "hidden",
+          {isEditing && (
+            <EditorSaveStatus state={autosaveState} onRetry={retryAutosave} />
           )}
-        >
-          <div>
-            <label
-              htmlFor="title"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Headline *
-            </label>
-            <input
-              id="title"
-              name="title"
-              required
-              minLength={5}
-              maxLength={120}
-              defaultValue={post?.title ?? ""}
-              placeholder="Designing for Clarity..."
-              className="mt-2 w-full border-0 border-b border-border bg-transparent pb-3 font-display text-2xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none sm:text-3xl"
-            />
-            {state.fieldErrors?.title && (
-              <p role="alert" className="mt-2 text-xs text-destructive">
-                {state.fieldErrors.title}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="subtitle"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Subtitle
-            </label>
-            <input
-              id="subtitle"
-              name="subtitle"
-              defaultValue={post?.subtitle ?? ""}
-              placeholder="A brief editorial deck or subheadline..."
-              className="mt-2 h-10 w-full rounded-full border border-border/70 bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="excerpt"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Summary / Excerpt *
-            </label>
-            <textarea
-              id="excerpt"
-              name="excerpt"
-              required
-              minLength={15}
-              maxLength={300}
-              rows={3}
-              defaultValue={post?.excerpt ?? ""}
-              placeholder="A concise 1–2 sentence summary for article cards and SEO..."
-              className="mt-2 w-full rounded-2xl border border-border/70 bg-background p-4 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-            />
-            {state.fieldErrors?.excerpt && (
-              <p role="alert" className="mt-2 text-xs text-destructive">
-                {state.fieldErrors.excerpt}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="content"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Article Body *
-            </label>
-            <textarea
-              id="content"
-              name="content"
-              required
-              minLength={30}
-              rows={14}
-              value={bodyText}
-              onChange={(e) => setBodyText(e.target.value)}
-              placeholder="Write your article paragraphs separated by blank lines..."
-              className="mt-2 w-full rounded-2xl border border-border/70 bg-background p-4 text-base leading-[1.8] text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-            />
-            {state.fieldErrors?.content && (
-              <p role="alert" className="mt-2 text-xs text-destructive">
-                {state.fieldErrors.content}
-              </p>
-            )}
-          </div>
         </div>
 
-        {/* Hindi Editor Surface */}
-        <div
-          className={cn(
-            "space-y-6 rounded-[28px] border border-border/60 bg-card p-6 sm:p-8",
-            activeTab !== "hi" && "hidden",
-          )}
-        >
-          <p className="border-l-2 border-primary pl-3.5 text-xs text-muted-foreground">
-            Provide Hindi translations below so visitors on{" "}
-            <code className="font-mono text-foreground">/hi</code> see the
-            localized article.
-          </p>
-
-          <div>
-            <label
-              htmlFor="hiTitle"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Hindi Title (शीर्षक)
-            </label>
-            <input
-              id="hiTitle"
-              name="hiTitle"
-              defaultValue={post?.hi?.title ?? ""}
-              placeholder="स्पष्टता के लिए डिज़ाइन"
-              className="mt-2 w-full border-0 border-b border-border bg-transparent pb-3 font-display text-2xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none sm:text-3xl"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="hiSubtitle"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Hindi Subtitle (उपशीर्षक)
-            </label>
-            <input
-              id="hiSubtitle"
-              name="hiSubtitle"
-              defaultValue={post?.hi?.subtitle ?? ""}
-              placeholder="वैकल्पिक उपशीर्षक..."
-              className="mt-2 h-10 w-full rounded-full border border-border/70 bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="hiExcerpt"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Hindi Summary (सारांश)
-            </label>
-            <textarea
-              id="hiExcerpt"
-              name="hiExcerpt"
-              rows={3}
-              defaultValue={post?.hi?.excerpt ?? ""}
-              placeholder="लेख का संक्षिप्त सारांश..."
-              className="mt-2 w-full rounded-2xl border border-border/70 bg-background p-4 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="hiContent"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Hindi Article Body (लेख सामग्री)
-            </label>
-            <textarea
-              id="hiContent"
-              name="hiContent"
-              rows={12}
-              defaultValue={blocksToText(post?.hi?.content)}
-              placeholder="हिंदी में लेख के अनुच्छेद लिखें..."
-              className="mt-2 w-full rounded-2xl border border-border/70 bg-background p-4 text-base leading-[1.8] text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Right Sticky Inspector Sidebar */}
-      <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
-        <div className="space-y-5 rounded-[28px] border border-border/60 bg-card p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-medium text-foreground">
-              Publishing
-            </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/70 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  status === "published"
-                    ? "bg-primary"
-                    : "bg-muted-foreground/50"
-                }`}
+        {/* English Composition */}
+        <div className={cn("space-y-6", activeTab !== "en" && "hidden")}>
+          <div className="space-y-5 border-b border-border/60 pb-6">
+            <div>
+              <label
+                htmlFor="title"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Headline <span className="text-primary">*</span>
+              </label>
+              <input
+                id="title"
+                name="title"
+                required
+                minLength={5}
+                maxLength={120}
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  triggerAutosave();
+                }}
+                placeholder="Enter a clear, compelling headline..."
+                className="mt-2 w-full border-0 border-b border-border/70 bg-transparent pb-3 font-display text-2xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:border-primary focus:outline-none sm:text-4xl"
               />
-              {status}
-            </span>
+              {state.fieldErrors?.title && (
+                <p role="alert" className="mt-2 text-xs text-destructive">
+                  {state.fieldErrors.title}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="subtitle"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Subtitle
+              </label>
+              <input
+                id="subtitle"
+                name="subtitle"
+                value={subtitle}
+                onChange={(e) => {
+                  setSubtitle(e.target.value);
+                  triggerAutosave();
+                }}
+                placeholder="Optional editorial deck or subheadline..."
+                className="mt-1.5 h-10 w-full rounded-lg border border-border/70 bg-card px-3.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="excerpt"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Summary / Excerpt <span className="text-primary">*</span>
+              </label>
+              <textarea
+                id="excerpt"
+                name="excerpt"
+                required
+                minLength={15}
+                maxLength={300}
+                rows={2}
+                value={excerpt}
+                onChange={(e) => {
+                  setExcerpt(e.target.value);
+                  triggerAutosave();
+                }}
+                placeholder="A concise 1–2 sentence summary for article cards and SEO..."
+                className="mt-1.5 w-full rounded-lg border border-border/70 bg-card p-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+              />
+              {state.fieldErrors?.excerpt && (
+                <p role="alert" className="mt-2 text-xs text-destructive">
+                  {state.fieldErrors.excerpt}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 rounded-full border border-border/60 bg-muted/40 p-1">
-            <button
-              type="button"
-              onClick={() => setStatus("published")}
-              className={cn(
-                "rounded-full py-1.5 text-xs font-medium transition-colors",
-                status === "published"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Published
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatus("draft")}
-              className={cn(
-                "rounded-full py-1.5 text-xs font-medium transition-colors",
-                status === "draft"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Draft
-            </button>
-          </div>
-
-          <label className="flex cursor-pointer items-center justify-between border-t border-border/60 pt-4 text-sm">
-            <span className="font-medium text-foreground">
-              Feature on homepage
-            </span>
-            <input
-              type="checkbox"
-              name="featured"
-              defaultChecked={post?.featured ?? false}
-              className="h-4 w-4 rounded-full border-border accent-primary"
-            />
-          </label>
-
-          {state.message && (
-            <p role="status" className="text-xs font-medium text-destructive">
-              {state.message}
+          {state.fieldErrors?.content && (
+            <p role="alert" className="text-xs text-destructive">
+              {state.fieldErrors.content}
             </p>
           )}
 
-          <div className="flex flex-col gap-2 pt-2">
-            <button
-              type="submit"
-              disabled={pending}
-              className="inline-flex h-10 w-full items-center justify-center rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {pending
-                ? isEditing
-                  ? "Saving changes..."
-                  : "Publishing..."
-                : isEditing
-                  ? "Save changes"
-                  : status === "draft"
-                    ? "Save draft"
-                    : "Publish article"}
-            </button>
-            <Link
-              href={`/${lang}/studio`}
-              className="inline-flex h-9 w-full items-center justify-center rounded-full border border-border/70 bg-background px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              Cancel
-            </Link>
-          </div>
+          <ArticleEditor
+            initialDoc={doc}
+            placeholder="Type '/' for commands, or start writing your article..."
+            onChange={(nextDoc) => {
+              setDoc(nextDoc);
+              triggerAutosave({ nextDoc });
+            }}
+          />
         </div>
 
-        <div className="space-y-5 rounded-[28px] border border-border/60 bg-card p-6">
-          <h2 className="font-display text-sm font-medium text-foreground">
-            Taxonomy &amp; Media
-          </h2>
+        {/* Hindi Composition */}
+        <div className={cn("space-y-6", activeTab !== "hi" && "hidden")}>
+          <div className="space-y-5 border-b border-border/60 pb-6">
+            <p className="border-l-2 border-primary pl-3.5 text-xs text-muted-foreground">
+              Provide Hindi translations below so visitors on{" "}
+              <code className="font-mono text-foreground">/hi</code> see the
+              localized article.
+            </p>
 
-          <div>
-            <label
-              htmlFor="categoryName"
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              Category
-            </label>
-            <input
-              id="categoryName"
-              name="categoryName"
-              defaultValue={post?.category.name ?? "Architecture"}
-              placeholder="Architecture"
-              className="mt-1.5 h-9 w-full rounded-full border border-border/70 bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
+            <div>
+              <label
+                htmlFor="hiTitle"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Hindi Title (शीर्षक)
+              </label>
+              <input
+                id="hiTitle"
+                name="hiTitle"
+                value={hiTitle}
+                onChange={(e) => {
+                  setHiTitle(e.target.value);
+                  triggerAutosave();
+                }}
+                placeholder="स्पष्टता के लिए डिज़ाइन..."
+                className="mt-2 w-full border-0 border-b border-border/70 bg-transparent pb-3 font-display text-2xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:border-primary focus:outline-none sm:text-4xl"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="hiSubtitle"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Hindi Subtitle (उपशीर्षक)
+              </label>
+              <input
+                id="hiSubtitle"
+                name="hiSubtitle"
+                value={hiSubtitle}
+                onChange={(e) => {
+                  setHiSubtitle(e.target.value);
+                  triggerAutosave();
+                }}
+                placeholder="वैकल्पिक उपशीर्षक..."
+                className="mt-1.5 h-10 w-full rounded-lg border border-border/70 bg-card px-3.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="hiExcerpt"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Hindi Summary (सारांश)
+              </label>
+              <textarea
+                id="hiExcerpt"
+                name="hiExcerpt"
+                rows={2}
+                value={hiExcerpt}
+                onChange={(e) => {
+                  setHiExcerpt(e.target.value);
+                  triggerAutosave();
+                }}
+                placeholder="लेख का संक्षिप्त सारांश..."
+                className="mt-1.5 w-full rounded-lg border border-border/70 bg-card p-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="tags"
-              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              <Tag className="h-3 w-3" />
-              <span>Tags</span>
-            </label>
-            <input
-              id="tags"
-              name="tags"
-              defaultValue={post?.tags.join(", ") ?? "Next.js 16, Architecture"}
-              placeholder="Next.js 16, App Router"
-              className="mt-1.5 h-9 w-full rounded-full border border-border/70 bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
-          </div>
+          <ArticleEditor
+            initialDoc={hiDoc}
+            placeholder="हिंदी में लेख लिखें या '/' दबाकर ब्लॉक जोड़ें..."
+            onChange={(nextHiDoc) => {
+              setHiDoc(nextHiDoc);
+              triggerAutosave({ nextHiDoc });
+            }}
+          />
+        </div>
+      </div>
 
-          <div>
-            <label
-              htmlFor="coverImage"
-              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              <ImageIcon className="h-3 w-3" />
-              <span>Cover Image URL</span>
-            </label>
-            <input
-              id="coverImage"
-              name="coverImage"
-              type="url"
-              value={coverUrl}
-              onChange={(e) => setCoverUrl(e.target.value)}
-              placeholder="https://images.unsplash.com/..."
-              className="mt-1.5 h-9 w-full rounded-full border border-border/70 bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
-
-            {coverUrl && (
-              <div className="mt-3 aspect-[16/9] overflow-hidden rounded-2xl border border-border/60 bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={coverUrl}
-                  alt="Cover preview"
-                  className="h-full w-full object-cover"
+      {/* Unified Right-Side Publishing Inspector */}
+      <aside className="lg:sticky lg:top-24">
+        <div className="divide-y divide-border/70 rounded-2xl border border-border/70 bg-card">
+          {/* Section A: Publishing */}
+          <div className="space-y-4 p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm font-medium text-foreground">
+                Publishing
+              </h2>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    isEditing && status === "published"
+                      ? "bg-primary"
+                      : "bg-muted-foreground/50",
+                  )}
                 />
-              </div>
+                {statusLabel}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-muted/40 p-1">
+              <button
+                type="button"
+                onClick={() => setStatus("published")}
+                className={cn(
+                  "rounded-md py-1.5 text-xs font-medium transition-colors duration-150",
+                  status === "published"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Published
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatus("draft")}
+                className={cn(
+                  "rounded-md py-1.5 text-xs font-medium transition-colors duration-150",
+                  status === "draft"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Draft
+              </button>
+            </div>
+
+            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3.5 py-2.5 text-sm transition-colors hover:border-border">
+              <span className="text-xs font-medium text-foreground">
+                Feature on homepage
+              </span>
+              <Checkbox
+                id="featured"
+                name="featured"
+                defaultChecked={post?.featured ?? false}
+              />
+            </label>
+
+            {state.message && (
+              <p role="status" className="text-xs font-medium text-destructive">
+                {state.message}
+              </p>
             )}
+
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="submit"
+                disabled={pending}
+                className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {pending
+                  ? isEditing
+                    ? "Saving changes..."
+                    : "Publishing..."
+                  : isEditing
+                    ? "Save changes"
+                    : status === "draft"
+                      ? "Save draft"
+                      : "Publish article"}
+              </button>
+              <Link
+                href={`/${lang}/studio`}
+                className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-border/70 bg-transparent px-4 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+              >
+                Cancel
+              </Link>
+            </div>
+          </div>
+
+          {/* Section B: Taxonomy & Media */}
+          <div className="space-y-5 p-6">
+            <h2 className="font-display text-sm font-medium text-foreground">
+              Taxonomy &amp; Media
+            </h2>
+
+            <div>
+              <label
+                htmlFor="categoryName"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                Category
+              </label>
+              <input
+                id="categoryName"
+                name="categoryName"
+                defaultValue={post?.category.name ?? "Architecture"}
+                placeholder="Architecture"
+                className="mt-1.5 h-9 w-full rounded-lg border border-border/70 bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tags"
+                className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                <Tag className="h-3 w-3" />
+                <span>Tags</span>
+              </label>
+              <input
+                id="tags"
+                name="tags"
+                value={tagsText}
+                onChange={(e) => setTagsText(e.target.value)}
+                placeholder="Next.js 16, App Router"
+                className="mt-1.5 h-9 w-full rounded-lg border border-border/70 bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
+              />
+              {parsedTags.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {parsedTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md border border-border/70 bg-muted/50 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="coverImage"
+                className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                <ImageIcon className="h-3 w-3" />
+                <span>Cover Image</span>
+              </label>
+
+              <div className="mt-2 aspect-video overflow-hidden rounded-xl border border-border/70 bg-muted/40">
+                {coverUrl && !coverError ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={coverUrl}
+                    alt="Cover preview"
+                    onError={() => setCoverError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+                    No cover preview
+                  </div>
+                )}
+              </div>
+
+              <input
+                id="coverImage"
+                name="coverImage"
+                type="url"
+                value={coverUrl}
+                onChange={(e) => {
+                  setCoverUrl(e.target.value);
+                  setCoverError(false);
+                }}
+                placeholder="https://images.unsplash.com/..."
+                className="mt-2.5 h-9 w-full rounded-lg border border-border/70 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+              />
+            </div>
           </div>
         </div>
       </aside>

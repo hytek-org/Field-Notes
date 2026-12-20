@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Edit3, Eye, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Edit3, Eye, Plus } from "lucide-react";
 import { listAllPosts } from "@/lib/posts-repository";
 import { requireEditor } from "@/lib/dal";
 import { getDictionary, getLocale, localizePost } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import {
   deletePostAction,
   togglePostStatusAction,
 } from "@/app/[lang]/(studio)/studio/actions";
+import { DeletePostDialog } from "@/components/delete-post-dialog";
 
 export const instant = false;
 
@@ -72,9 +73,7 @@ async function StudioDashboardContent({
                   <span className="inline-flex items-center gap-1.5 text-foreground">
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isPublished
-                          ? "bg-primary"
-                          : "bg-muted-foreground/50"
+                        isPublished ? "bg-primary" : "bg-muted-foreground/50"
                       }`}
                     />
                     {isPublished ? dict.published : dict.draft}
@@ -122,24 +121,18 @@ async function StudioDashboardContent({
                   <input type="hidden" name="id" value={post.id} />
                   <button
                     type="submit"
-                    className="inline-flex h-8 items-center rounded-full border border-border/70 bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex cursor-pointer h-8 items-center rounded-full border border-border/70 bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
                   >
                     {isPublished ? dict.unpublish : dict.publish}
                   </button>
                 </form>
-
-                <form action={deletePostAction}>
-                  <input type="hidden" name="lang" value={lang} />
-                  <input type="hidden" name="id" value={post.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Delete ${post.title}`}
-                    className="inline-flex h-8 items-center gap-1 rounded-full border border-transparent px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>{dict.delete}</span>
-                  </button>
-                </form>
+                <DeletePostDialog
+                  id={post.id}
+                  lang={lang}
+                  title={post.title}
+                  deleteAction={deletePostAction}
+                  dict={dict}
+                />
               </div>
             </div>
           );

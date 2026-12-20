@@ -1,8 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ArticleBlock, BlogPost } from "@/types/post";
+import type { ArticleBlock, BlogPost, TiptapDoc } from "@/types/post";
 
 const postsFile = path.join(process.cwd(), "src", "data", "posts.json");
 
@@ -11,8 +11,16 @@ async function readAllPosts(): Promise<BlogPost[]> {
   return JSON.parse(fileContents) as BlogPost[];
 }
 
+let writeQueue: Promise<void> = Promise.resolve();
+
 async function writeAllPosts(posts: BlogPost[]): Promise<void> {
-  await writeFile(postsFile, `${JSON.stringify(posts, null, 2)}\n`, "utf8");
+  const payload = `${JSON.stringify(posts, null, 2)}\n`;
+  writeQueue = writeQueue.then(async () => {
+    const tmpFile = `${postsFile}.${randomUUID()}.tmp`;
+    await writeFile(tmpFile, payload, "utf8");
+    await rename(tmpFile, postsFile);
+  });
+  return writeQueue;
 }
 
 export async function listAllPosts(): Promise<BlogPost[]> {
@@ -64,10 +72,14 @@ export type NewPostInput = {
   subtitle?: string;
   excerpt: string;
   content: string;
+  doc?: TiptapDoc;
+  parsedBlocks?: ArticleBlock[];
   hiTitle?: string;
   hiSubtitle?: string;
   hiExcerpt?: string;
   hiContent?: string;
+  hiDoc?: TiptapDoc;
+  hiParsedBlocks?: ArticleBlock[];
   categoryName?: string;
   tags?: string[];
   status?: "draft" | "published";
@@ -147,17 +159,27 @@ export async function createPost(input: NewPostInput): Promise<BlogPost> {
       description: input.excerpt,
       keywords: tags,
     },
-    content: toArticleBlocks(input.content),
+    content: input.parsedBlocks ?? toArticleBlocks(input.content),
+    ...(input.doc ? { doc: input.doc, schemaVersion: 1 } : {}),
     relatedPostSlugs: [],
-    ...(input.hiTitle?.trim() || input.hiExcerpt?.trim() || input.hiContent?.trim()
+    ...(input.hiTitle?.trim() ||
+    input.hiExcerpt?.trim() ||
+    input.hiContent?.trim() ||
+    input.hiDoc
       ? {
           hi: {
             title: input.hiTitle?.trim() || input.title,
-            subtitle: input.hiSubtitle?.trim() || input.hiExcerpt?.trim() || input.excerpt,
+            subtitle:
+              input.hiSubtitle?.trim() ||
+              input.hiExcerpt?.trim() ||
+              input.excerpt,
             excerpt: input.hiExcerpt?.trim() || input.excerpt,
-            content: input.hiContent?.trim()
-              ? toArticleBlocks(input.hiContent)
-              : toArticleBlocks(input.content),
+            content:
+              input.hiParsedBlocks ??
+              (input.hiContent?.trim()
+                ? toArticleBlocks(input.hiContent)
+                : toArticleBlocks(input.content)),
+            ...(input.hiDoc ? { doc: input.hiDoc } : {}),
           },
         }
       : {}),
@@ -206,8 +228,16 @@ export async function updatePost(
       description: input.excerpt,
       keywords: tags,
     },
-    content: toArticleBlocks(input.content),
-    ...(input.hiTitle?.trim() || input.hiExcerpt?.trim() || input.hiContent?.trim()
+    content: input.parsedBlocks ?? toArticleBlocks(input.content),
+    ...(input.doc
+      ? { doc: input.doc, schemaVersion: 1 }
+      : existing.doc
+        ? { doc: existing.doc, schemaVersion: existing.schemaVersion ?? 1 }
+        : {}),
+    ...(input.hiTitle?.trim() ||
+    input.hiExcerpt?.trim() ||
+    input.hiContent?.trim() ||
+    input.hiDoc
       ? {
           hi: {
             title: input.hiTitle?.trim() || existing.hi?.title || input.title,
@@ -218,9 +248,16 @@ export async function updatePost(
               input.excerpt,
             excerpt:
               input.hiExcerpt?.trim() || existing.hi?.excerpt || input.excerpt,
-            content: input.hiContent?.trim()
-              ? toArticleBlocks(input.hiContent)
-              : existing.hi?.content || toArticleBlocks(input.content),
+            content:
+              input.hiParsedBlocks ??
+              (input.hiContent?.trim()
+                ? toArticleBlocks(input.hiContent)
+                : existing.hi?.content || toArticleBlocks(input.content)),
+            ...(input.hiDoc
+              ? { doc: input.hiDoc }
+              : existing.hi?.doc
+                ? { doc: existing.hi.doc }
+                : {}),
           },
         }
       : existing.hi
@@ -258,4 +295,62 @@ export async function deletePost(id: string): Promise<boolean> {
   if (filtered.length === posts.length) return false;
   await writeAllPosts(filtered);
   return true;
+}
+
+export async function autosavePost(
+  id: string,
+  patch: {
+    title: string;
+    subtitle: string;
+    excerpt: string;
+    content: ArticleBlock[];
+    doc?: TiptapDoc;
+    readingTimeMinutes: number;
+    hiTitle?: string;
+    hiSubtitle?: string;
+    hiExcerpt?: string;
+    hiContent?: ArticleBlock[];
+    hiDoc?: TiptapDoc;
+  },
+): Promise<BlogPost | null> {
+  const posts = await readAllPosts();
+  const index = posts.findIndex((p) => p.id === id);
+  if (index === -1) return null;
+
+  const existing = posts[index];
+  const now = new Date().toISOString();
+
+  const updated: BlogPost = {
+    ...existing,
+    title: patch.title,
+    subtitle: patch.subtitle,
+    excerpt: patch.excerpt,
+    content: patch.content,
+    ...(patch.doc ? { doc: patch.doc, schemaVersion: 1 } : {}),
+    readingTimeMinutes: patch.readingTimeMinutes,
+    updatedAt: now,
+    ...(patch.hiTitle || patch.hiExcerpt || patch.hiDoc
+      ? {
+          hi: {
+            title: patch.hiTitle || existing.hi?.title || patch.title,
+            subtitle: patch.hiSubtitle || existing.hi?.subtitle || patch.subtitle,
+            excerpt: patch.hiExcerpt || existing.hi?.excerpt || patch.excerpt,
+            content:
+              patch.hiContent || existing.hi?.content || patch.content,
+            ...(patch.hiDoc
+              ? { doc: patch.hiDoc }
+              : existing.hi?.doc
+                ? { doc: existing.hi.doc }
+                : {}),
+          },
+        }
+      : existing.hi
+        ? { hi: existing.hi }
+        : {}),
+  };
+
+  const nextPosts = [...posts];
+  nextPosts[index] = updated;
+  await writeAllPosts(nextPosts);
+  return updated;
 }

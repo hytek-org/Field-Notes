@@ -26,7 +26,7 @@ export function StudioHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <Link href={`/${lang}/studio`} className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card">
