@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { findPostById } from "@/lib/posts-repository";
 import { requireEditor } from "@/lib/dal";
+import { getDictionary, getLocale } from "@/lib/i18n";
 import { StudioPostForm } from "@/components/studio-post-form";
 
 export const instant = false;
@@ -23,6 +24,8 @@ async function EditPostContent({
   params: Promise<{ lang: string; id: string }>;
 }) {
   const { lang, id } = await params;
+  const locale = getLocale(lang);
+  const dict = getDictionary(locale);
   await requireEditor(lang);
   const post = await findPostById(id);
 
@@ -37,19 +40,19 @@ async function EditPostContent({
         className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Back to Studio</span>
+        <span>{dict.backToStudio}</span>
       </Link>
 
       <div className="mt-4">
         <h1 className="font-display text-3xl font-medium tracking-tight text-foreground text-balance sm:text-4xl">
-          Edit{" "}
+          {dict.editArticle}{" "}
           <span className="font-serif italic font-normal text-foreground/85">
-            article.
+            {dict.article}
           </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Update content, Hindi translation, or publishing status for &ldquo;
-          {post.title}&rdquo;.
+          {dict.updateArticleDescription} &ldquo;
+          {locale === "hi" && post.hi?.title ? post.hi.title : post.title}&rdquo;.
         </p>
       </div>
 

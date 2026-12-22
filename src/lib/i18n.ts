@@ -38,6 +38,15 @@ const dictionaries = {
     publicSite: "Public site",
     totalArticles: "total articles",
     drafts: "drafts",
+    backToStudio: "Back to Studio",
+    editArticle: "Edit",
+    article: "article.",
+    updateArticleDescription:
+      "Update content, Hindi translation, or publishing status for",
+    createArticle: "Create a new",
+    createArticleItalic: "article.",
+    createArticleDescription:
+      "Compose in English and Hindi, configure taxonomy, and publish directly to the journal.",
     latestFromJournal: "Latest from the Journal",
     recentlyPublished: "Recently",
     recentlyPublishedItalic: "published.",
@@ -118,6 +127,15 @@ const dictionaries = {
     publicSite: "सार्वजनिक साइट",
     totalArticles: "कुल लेख",
     drafts: "ड्राफ्ट",
+    backToStudio: "स्टूडियो पर वापस जाएं",
+    editArticle: "संपादित करें",
+    article: "लेख।",
+    updateArticleDescription:
+      "इस लेख की सामग्री, हिंदी अनुवाद या प्रकाशन स्थिति अपडेट करें",
+    createArticle: "एक नया",
+    createArticleItalic: "लेख बनाएं।",
+    createArticleDescription:
+      "अंग्रेज़ी और हिंदी में लेख लिखें, श्रेणी व टैग सेट करें, और सीधे जर्नल में प्रकाशित करें।",
     latestFromJournal: "जर्नल से नवीनतम",
     recentlyPublished: "हाल ही में",
     recentlyPublishedItalic: "प्रकाशित।",

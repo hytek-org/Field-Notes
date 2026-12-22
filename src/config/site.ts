@@ -8,7 +8,7 @@ export const siteConfig = {
   locales: ["en", "hi"] as const,
   defaultLocale: "en" as const,
   social: {
-    github: "",
-    twitter: "",
+    github: "https://github.com/hytek-org/Field-Notes",
+    twitter: "https://x.com/hytek21",
   },
 };

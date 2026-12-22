@@ -90,6 +90,7 @@
   --sidebar-accent-foreground: oklch(0.165 0.008 240);
   --sidebar-border: oklch(0.895 0.006 85);
   --sidebar-ring: oklch(0.46 0.095 212 / 0.45);
+  --ambient-glow: oklch(0.72 0.14 212 / 16%);
 }
 
 .dark {
@@ -125,23 +126,28 @@
   --sidebar-accent-foreground: oklch(0.945 0.005 85);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.66 0.11 208 / 0.45);
+  --ambient-glow: oklch(0.66 0.12 212 / 25%);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   html {
     @apply font-sans scroll-smooth;
   }
+
   body {
     @apply bg-background text-foreground antialiased;
     text-rendering: optimizeLegibility;
   }
+
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
   }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -149,6 +155,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -196,8 +203,8 @@
   cursor: text;
 }
 
-.ProseMirror th > p,
-.ProseMirror td > p {
+.ProseMirror th>p,
+.ProseMirror td>p {
   min-height: 1.5em;
 }
 
@@ -253,11 +260,11 @@
   gap: 0.6rem;
 }
 
-.ProseMirror ul[data-type="taskList"] li > label {
+.ProseMirror ul[data-type="taskList"] li>label {
   margin-top: 0.35rem;
   user-select: none;
 }
 
-.ProseMirror ul[data-type="taskList"] li > div {
+.ProseMirror ul[data-type="taskList"] li>div {
   flex: 1;
 }

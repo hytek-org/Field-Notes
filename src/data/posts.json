@@ -652,10 +652,10 @@
     "coverImageWidth": 1600,
     "coverImageHeight": 900,
     "publishedAt": "2026-11-21T09:00:00.000Z",
-    "updatedAt": "2026-11-29T09:00:00.000Z",
+    "updatedAt": "2026-12-22T20:15:24.309Z",
     "status": "published",
     "featured": false,
-    "readingTimeMinutes": 10,
+    "readingTimeMinutes": 3,
     "seo": {
       "title": "A Typed Read-Only JSON Data Layer in Next.js",
       "description": "Structure static JSON content behind server-only query functions and keep route components independent of storage details.",
@@ -721,9 +721,9 @@
       },
       {
         "type": "callout",
-        "tone": "warning",
-        "title": "Production boundary",
-        "text": "Do not build an editor that writes to the deployed posts.json file and then describe it as durable. With the no-database constraint, teach the read path and use a separate in-memory demonstration for mutation concepts without claiming persistence."
+        "tone": "note",
+        "title": "Note",
+        "text": "Production boundary: Do not build an editor that writes to the deployed posts.json file and then describe it as durable. With the no-database constraint, teach the read path and use a separate in-memory demonstration for mutation concepts without claiming persistence."
       }
     ],
     "relatedPostSlugs": [
@@ -740,8 +740,198 @@
           "type": "paragraph",
           "text": "डेटा एक्सेस को सीधे UI घटकों में लिखने के बजाय एक अलग सर्वर-ओनली लेयर में रखना चाहिए। इससे परीक्षण और रखरखाव दोनों सरल होते हैं।"
         }
+      ],
+      "doc": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "डेटा एक्सेस को सीधे UI घटकों में लिखने के बजाय एक अलग सर्वर-ओनली लेयर में रखना चाहिए। इससे परीक्षण और रखरखाव दोनों सरल होते हैं।"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A data-access boundary is valuable even when the source is a JSON file. It gives the route a stable contract and keeps parsing, filtering, sorting, and lookup rules out of the presentation layer. For this curriculum, JSON is intentionally the source of truth so the lesson can focus on Next.js and TypeScript rather than database infrastructure."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Define a content contract"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Model the content fields the application actually consumes. Use a discriminated union for structured article blocks, literal unions for status and block types, and explicit nullable values when a field can genuinely be absent. A narrow type makes invalid states harder to represent and provides useful compiler feedback when the content model changes."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "language": "ts",
+            "filename": "article.types.ts"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "export type ArticleStatus = \"draft\" | \"published\";\n\nexport type ArticleBlock =\n  | { type: \"paragraph\"; text: string }\n  | { type: \"heading\"; level: 2 | 3; text: string }\n  | { type: \"list\"; style: \"ordered\" | \"unordered\"; items: string[] }\n  | { type: \"code\"; language: string; filename?: string; code: string }\n  | { type: \"callout\"; tone: \"note\" | \"warning\"; title: string; text: string };\n\nexport type Article = {\n  id: string;\n  slug: string;\n  title: string;\n  excerpt: string;\n  status: ArticleStatus;\n  publishedAt: string;\n  content: ArticleBlock[];\n};"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Keep queries deterministic"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "The query module should return published articles in a consistent order and should never expose drafts through public query functions. Sort by a timestamp rather than by a formatted date string. For a slug lookup, match both the slug and publication status; return null for an unknown or unpublished record so the route can deliberately call notFound()."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "language": "ts",
+            "filename": "article.queries.ts"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "import \"server-only\";\nimport articles from \"@/data/posts.json\";\nimport type { Article } from \"./article.types\";\n\nconst allArticles = articles as Article[];\n\nexport async function getPublishedArticles(): Promise<Article[]> {\n  return allArticles\n    .filter((article) => article.status === \"published\")\n    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));\n}\n\nexport async function getPublishedArticle(slug: string) {\n  return allArticles.find(\n    (article) => article.slug === slug && article.status === \"published\"\n  ) ?? null;\n}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Validate content at the boundary"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A TypeScript assertion does not validate a JSON file at runtime. During development, add a small validation function that checks required keys, allowed statuses, valid date strings, unique IDs, unique slugs, and valid block shapes. You can write this with TypeScript and standard JavaScript checks; a schema library is not required for this teaching scope."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Know the operational limit"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A bundled JSON file is excellent for seeded content, demos, documentation sites, and read-only examples. It is not a safe shared write store. Concurrent writes can overwrite one another, and deployment platforms may run multiple instances with ephemeral or immutable filesystems. Keep this repository read-only and make that limitation explicit in the application design."
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": null
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Production boundary: ",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Do not build an editor that writes to the deployed posts.json file and then describe it as durable. With the no-database constraint, teach the read path and use a separate in-memory demonstration for mutation concepts without claiming persistence."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          }
+        }
       ]
-    }
+    },
+    "schemaVersion": 1
   },
   {
     "id": "post-004",
@@ -886,59 +1076,32 @@
     "authorId": "field-notes-engineering",
     "authorRole": "Editorial engineering team",
     "coverImage": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=85",
-    "coverImageAlt": "A glowing digital network visualization representing connected information",
+    "coverImageAlt": "Cover image for Understanding Next.js Cache Invalidation",
     "coverImageSource": "Unsplash",
     "coverImageWidth": 1600,
     "coverImageHeight": 900,
     "publishedAt": "2026-11-14T09:00:00.000Z",
-    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-22T19:22:11.964Z",
     "status": "published",
     "featured": false,
-    "readingTimeMinutes": 12,
+    "readingTimeMinutes": 1,
     "seo": {
-      "title": "Next.js 16 Cache Invalidation: Tags, Paths, and Freshness",
-      "description": "Understand updateTag, revalidateTag with max profile, revalidatePath, and Cache Components in Next.js 16.",
+      "title": "Understanding Next.js Cache Invalidation",
+      "description": "A practical guide to cache tags, path revalidation, read-your-own-writes behavior, and the Next.js 16 Cache Components model.",
       "keywords": [
-        "Next.js 16 caching",
-        "updateTag",
+        "Caching",
+        "Cache Components",
+        "use cache",
+        "cacheTag",
         "revalidateTag",
-        "revalidatePath",
-        "Cache Components"
+        "Next.js 16"
       ]
     },
     "content": [
       {
-        "type": "paragraph",
-        "text": "Caching is a consistency decision as much as a performance decision. A useful strategy starts by identifying what is cached, which content changes invalidate it, and how quickly a reader must observe a successful update. Without that model, cache calls become scattered patches that are difficult to reason about."
-      },
-      {
         "type": "heading",
         "level": 2,
         "text": "Use Cache Components intentionally"
-      },
-      {
-        "type": "paragraph",
-        "text": "When adopting the Next.js 16 Cache Components model, enable cacheComponents in next.config.ts and mark the specific work that should be cached with the supported cache directives and APIs. Keep uncached request-specific work outside cached scopes. Cache only data whose reuse semantics are understood; do not cache a value merely because a cache API is available."
-      },
-      {
-        "type": "code",
-        "language": "ts",
-        "filename": "next.config.ts",
-        "code": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  cacheComponents: true,\n};\n\nexport default nextConfig;"
-      },
-      {
-        "type": "heading",
-        "level": 2,
-        "text": "Tag data by the domain concept it represents"
-      },
-      {
-        "type": "paragraph",
-        "text": "A tag should describe the logical data dependency, such as articles or article:some-slug. This lets a mutation invalidate the data it actually changes even when that data appears on several routes. Keep tag names centralized so reads and mutations cannot drift into slightly different strings."
-      },
-      {
-        "type": "heading",
-        "level": 2,
-        "text": "Choose the invalidation API by intent"
       },
       {
         "type": "list",
@@ -968,8 +1131,8 @@
       {
         "type": "callout",
         "tone": "note",
-        "title": "Version-sensitive API note",
-        "text": "This article describes the Next.js 16 Cache Components model. In Next.js 16, use the explicit revalidateTag(tag, \"max\") profile for stale-while-revalidate behavior; the older one-argument form is deprecated."
+        "title": "Note",
+        "text": "Version-sensitive API note: This article describes the Next.js 16 Cache Components model. In Next.js 16, use the explicit revalidateTag(tag, \"max\") profile for stale-while-revalidate behavior; the older one-argument form is deprecated."
       }
     ],
     "relatedPostSlugs": [
@@ -983,11 +1146,2693 @@
       "excerpt": "जानें कि Next.js 16 में Cache Components के साथ तेज़ प्रदर्शन और ताज़ा डेटा के बीच संतुलन कैसे बनाया जाता है।",
       "content": [
         {
+          "type": "heading",
+          "level": 2,
+          "text": "Caching केवल Performance नहीं, बल्कि Consistency का भी निर्णय है"
+        },
+        {
           "type": "paragraph",
-          "text": "कैशिंग से गति मिलती है, लेकिन सही अमान्यता नीति के बिना उपयोगकर्ता पुराना डेटा देख सकते हैं। टैग-आधारित अमान्यता इस समस्या को हल करती है।"
+          "text": "एक अच्छी caching strategy बनाने के लिए यह समझना जरूरी है कि:"
+        },
+        {
+          "type": "list",
+          "style": "unordered",
+          "items": [
+            "क्या cache किया जा रहा है?",
+            "कौन-सा content बदलने पर cache invalidate होना चाहिए?",
+            "किसी सफल update के बाद user को नया data कितनी जल्दी दिखाई देना चाहिए?"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "अगर इन बातों का पहले से कोई स्पष्ट मॉडल नहीं है, तो cache से जुड़े calls अलग-अलग जगहों पर बिखर जाते हैं और उन्हें समझना व maintain करना मुश्किल हो जाता है।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "1. Cache Components का सही तरीके से इस्तेमाल करें"
+        },
+        {
+          "type": "paragraph",
+          "text": "Next.js 16 के Cache Components Model का उपयोग करते समय next.config.ts में cacheComponents को enable करें।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसके बाद केवल उन्हीं specific operations को cache करें जिन्हें cache करने की वास्तव में जरूरत है। इसके लिए supported cache directives और APIs का इस्तेमाल करें।"
+        },
+        {
+          "type": "paragraph",
+          "text": "Request-specific यानी हर request के हिसाब से बदलने वाले काम को cached scope के बाहर रखें।"
+        },
+        {
+          "type": "paragraph",
+          "text": "सिर्फ इसलिए किसी value को cache न करें कि उसके लिए cache API उपलब्ध है। पहले यह समझें कि उस data को दोबारा इस्तेमाल करने का व्यवहार (reuse semantics) क्या होगा।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  cacheComponents: true,\n};\n\nexport default nextConfig;"
+        },
+        {
+          "type": "paragraph",
+          "text": "यहाँ cacheComponents: true Next.js 16 में Cache Components फीचर को enable करता है।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "2. Data को उसके Domain Concept के अनुसार Tag करें"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cache tag का नाम ऐसा होना चाहिए जो यह बताए कि वह किस logical data को represent करता है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण के लिए:"
+        },
+        {
+          "type": "list",
+          "style": "unordered",
+          "items": [
+            "articles — सभी articles से संबंधित data।",
+            "article:some-slug — किसी specific article से संबंधित data।"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "इसका फायदा यह है कि जब कोई data update होता है, तो आप उसी data से जुड़े सभी cache entries को invalidate कर सकते हैं, भले ही वह data कई अलग-अलग routes पर इस्तेमाल हो रहा हो।"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tag names को एक ही जगह centralized रखें, ताकि data पढ़ते समय और update करते समय tag के नाम अलग-अलग न हो जाएँ।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "export const ARTICLE_LIST_TAG = \"articles:list\";\n\nexport function articleTag(slug: string) {\n  return `article:${slug}`;\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "अब जब भी किसी article का data cache किया जाएगा या update होगा, तो इन्हीं centralized tags का उपयोग किया जा सकता है।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "3. जरूरत के अनुसार सही Cache Invalidation API चुनें"
+        },
+        {
+          "type": "paragraph",
+          "text": "Next.js में updateTag(), revalidateTag() और revalidatePath() तीनों का उद्देश्य cache को invalidate करना है, लेकिन इनका व्यवहार अलग-अलग है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसलिए इन्हें एक-दूसरे का विकल्प (interchangeable) नहीं समझना चाहिए।"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "A. updateTag(tag)"
+        },
+        {
+          "type": "paragraph",
+          "text": "यह tagged cache data को तुरंत expire करता है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसका मुख्य उद्देश्य Read-your-own-writes behavior प्रदान करना है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसका मतलब है कि जब कोई user data update करता है, तो उसे अगली read में अपना नया updated data दिखाई देना चाहिए।"
+        },
+        {
+          "type": "list",
+          "style": "unordered",
+          "items": [
+            "Server Actions के लिए बनाया गया है।",
+            "पुराने cached data को तुरंत expire करता है।",
+            "जब update करने वाले user को तुरंत नया data दिखाना जरूरी हो, तब इसका इस्तेमाल करें।"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "// Server Action में successful write के बाद\n\nupdateTag(ARTICLE_LIST_TAG);\nupdateTag(articleTag(slug));"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "B. revalidateTag(tag, \"max\")"
+        },
+        {
+          "type": "paragraph",
+          "text": "यह Stale-While-Revalidate (SWR) strategy का इस्तेमाल करता है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसका मतलब है कि:"
+        },
+        {
+          "type": "list",
+          "style": "unordered",
+          "items": [
+            "User को पहले से उपलब्ध पुराना cached data दिखाया जा सकता है।",
+            "Background में नया data fetch या recompute किया जाता है।",
+            "नया data तैयार होने के बाद आगे के requests में fresh content मिलता है।"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "इसका उपयोग तब करें जब कुछ समय तक पुराना data दिखना स्वीकार्य हो और हर request पर तुरंत fresh data दिखाना जरूरी न हो।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "revalidateTag(ARTICLE_LIST_TAG, \"max\");"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "C. revalidatePath(path)"
+        },
+        {
+          "type": "paragraph",
+          "text": "यह किसी specific route path को target करके revalidation करता है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "जब आपको किसी particular route के output को revalidate करना हो, तब इसका उपयोग करें।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "revalidatePath(`/blog/${slug}`);"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "तीनों APIs में अंतर"
+        },
+        {
+          "type": "paragraph",
+          "text": "महत्वपूर्ण: इन तीनों APIs को एक जैसा न समझें। हमेशा user की consistency requirement के अनुसार सही API चुनें।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "4. Cache Invalidation Matrix तैयार करें"
+        },
+        {
+          "type": "paragraph",
+          "text": "किसी भी data को update करने से पहले यह पता लगाना जरूरी है कि उस data का उपयोग application में किन-किन जगहों पर हो रहा है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण के लिए, मान लीजिए आपकी application में एक Article है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उस Article का data इन जगहों पर इस्तेमाल हो रहा है:"
+        },
+        {
+          "type": "list",
+          "style": "ordered",
+          "items": [
+            "Article Detail Page",
+            "Blog Index Page",
+            "Category Page",
+            "Homepage Feature List"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "अब अगर कोई Article update होता है, तो केवल उसकी Detail Page को revalidate करना पर्याप्त नहीं होगा।"
+        },
+        {
+          "type": "paragraph",
+          "text": "हो सकता है कि Blog Index या Homepage पर अभी भी पुराना Article दिखाई दे।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसी समस्या से बचने के लिए एक Cache Invalidation Matrix बनाएं।"
+        },
+        {
+          "type": "paragraph",
+          "text": "उदाहरण:"
+        },
+        {
+          "type": "paragraph",
+          "text": "इस Matrix से आपको स्पष्ट हो जाता है कि कौन-सा data किन-किन pages पर इस्तेमाल हो रहा है और update होने पर किन cache dependencies को invalidate करना है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इससे एक आम समस्या से बचा जा सकता है:"
+        },
+        {
+          "type": "paragraph",
+          "text": "Detail Page पर नया data दिखाई देता है, लेकिन Blog Index या Homepage पर पुराना data दिखाई देता रहता है।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "5. Next.js 16 के लिए Version-Sensitive API नोट"
+        },
+        {
+          "type": "paragraph",
+          "text": "यह जानकारी Next.js 16 के Cache Components Model पर आधारित है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "Next.js 16 में Stale-While-Revalidate behavior के लिए इस तरह लिखें:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "revalidateTag(tag, \"max\");"
+        },
+        {
+          "type": "paragraph",
+          "text": "पुराना one-argument syntax:"
+        },
+        {
+          "type": "paragraph",
+          "text": "typescript"
+        },
+        {
+          "type": "code",
+          "language": "typescript",
+          "filename": "",
+          "code": "revalidateTag(tag);"
+        },
+        {
+          "type": "paragraph",
+          "text": "Deprecated है।"
+        },
+        {
+          "type": "paragraph",
+          "text": "इसलिए नए implementation में explicit \"max\" profile का उपयोग करें।"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "निष्कर्ष"
+        },
+        {
+          "type": "paragraph",
+          "text": "एक अच्छी caching strategy बनाने के लिए केवल cache enable करना पर्याप्त नहीं है। आपको यह तय करना होगा कि कौन-सा data cache होगा, किस tag से identify होगा और update होने पर उसे किस तरह invalidate किया जाएगा।"
+        },
+        {
+          "type": "paragraph",
+          "text": "याद रखें:"
+        },
+        {
+          "type": "list",
+          "style": "unordered",
+          "items": [
+            "Cache Components: तय करता है कि क्या cache करना है।",
+            "Cache Tags: बताते हैं कि कौन-सा data cache से जुड़ा है।",
+            "updateTag(): तुरंत नया data दिखाने के लिए।",
+            "revalidateTag(): Stale-While-Revalidate behavior के लिए।",
+            "revalidatePath(): Specific route को revalidate करने के लिए।",
+            "Invalidation Matrix: यह सुनिश्चित करने के लिए कि update के बाद सभी संबंधित pages सही data दिखाएँ।"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "सबसे महत्वपूर्ण बात: Caching का उद्देश्य केवल application को तेज बनाना नहीं है, बल्कि यह सुनिश्चित करना भी है कि user को सही समय पर सही data मिले।"
+        }
+      ],
+      "doc": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Caching केवल Performance नहीं, बल्कि Consistency का भी निर्णय है"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "एक अच्छी caching strategy बनाने के लिए यह समझना जरूरी है कि:"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "क्या cache किया जा रहा है?"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "कौन-सा content बदलने पर cache invalidate होना चाहिए?"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "किसी सफल update के बाद user को नया data कितनी जल्दी दिखाई देना चाहिए?"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "अगर इन बातों का पहले से कोई स्पष्ट मॉडल नहीं है, तो cache से जुड़े calls अलग-अलग जगहों पर बिखर जाते हैं और उन्हें समझना व maintain करना मुश्किल हो जाता है।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "1. Cache Components का सही तरीके से इस्तेमाल करें"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Next.js 16 के Cache Components Model का उपयोग करते समय "
+              },
+              {
+                "type": "text",
+                "text": "next.config.ts",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " में "
+              },
+              {
+                "type": "text",
+                "text": "cacheComponents",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " को enable करें।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसके बाद केवल उन्हीं specific operations को cache करें जिन्हें cache करने की वास्तव में जरूरत है। इसके लिए supported cache directives और APIs का इस्तेमाल करें।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Request-specific यानी हर request के हिसाब से बदलने वाले काम को cached scope के बाहर रखें।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "सिर्फ इसलिए किसी value को cache न करें कि उसके लिए cache API उपलब्ध है। पहले यह समझें कि उस data को दोबारा इस्तेमाल करने का व्यवहार (reuse semantics) क्या होगा।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  cacheComponents: true,\n};\n\nexport default nextConfig;"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "यहाँ "
+              },
+              {
+                "type": "text",
+                "text": "cacheComponents: true",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Next.js 16 में Cache Components फीचर को enable करता है।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "2. Data को उसके Domain Concept के अनुसार Tag करें"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Cache tag का नाम ऐसा होना चाहिए जो यह बताए कि वह किस logical data को represent करता है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण के लिए:"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "articles",
+                        "marks": [
+                          {
+                            "type": "code",
+                            "attrs": {
+                              "language": "text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " — सभी articles से संबंधित data।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "article:some-slug",
+                        "marks": [
+                          {
+                            "type": "code",
+                            "attrs": {
+                              "language": "text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " — किसी specific article से संबंधित data।"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसका फायदा यह है कि जब कोई data update होता है, तो आप उसी data से जुड़े सभी cache entries को invalidate कर सकते हैं, भले ही वह data कई अलग-अलग routes पर इस्तेमाल हो रहा हो।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Tag names को एक ही जगह centralized रखें, ताकि data पढ़ते समय और update करते समय tag के नाम अलग-अलग न हो जाएँ।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "export const ARTICLE_LIST_TAG = \"articles:list\";\n\nexport function articleTag(slug: string) {\n  return `article:${slug}`;\n}"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "अब जब भी किसी article का data cache किया जाएगा या update होगा, तो इन्हीं centralized tags का उपयोग किया जा सकता है।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "3. जरूरत के अनुसार सही Cache Invalidation API चुनें"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Next.js में "
+              },
+              {
+                "type": "text",
+                "text": "updateTag()",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", "
+              },
+              {
+                "type": "text",
+                "text": "revalidateTag()",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " और "
+              },
+              {
+                "type": "text",
+                "text": "revalidatePath()",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " तीनों का उद्देश्य cache को invalidate करना है, लेकिन इनका व्यवहार अलग-अलग है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसलिए इन्हें एक-दूसरे का विकल्प (interchangeable) नहीं समझना चाहिए।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A. updateTag(tag)"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "यह tagged cache data को तुरंत expire करता है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसका मुख्य उद्देश्य Read-your-own-writes behavior प्रदान करना है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसका मतलब है कि जब कोई user data update करता है, तो उसे अगली read में अपना नया updated data दिखाई देना चाहिए।"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Server Actions के लिए बनाया गया है।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "पुराने cached data को तुरंत expire करता है।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "जब update करने वाले user को तुरंत नया data दिखाना जरूरी हो, तब इसका इस्तेमाल करें।"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "// Server Action में successful write के बाद\n\nupdateTag(ARTICLE_LIST_TAG);\nupdateTag(articleTag(slug));"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "B. revalidateTag(tag, \"max\")"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "यह Stale-While-Revalidate (SWR) strategy का इस्तेमाल करता है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसका मतलब है कि:"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "User को पहले से उपलब्ध पुराना cached data दिखाया जा सकता है।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Background में नया data fetch या recompute किया जाता है।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "नया data तैयार होने के बाद आगे के requests में fresh content मिलता है।"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसका उपयोग तब करें जब कुछ समय तक पुराना data दिखना स्वीकार्य हो और हर request पर तुरंत fresh data दिखाना जरूरी न हो।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "revalidateTag(ARTICLE_LIST_TAG, \"max\");"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "C. revalidatePath(path)"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "यह किसी specific route path को target करके revalidation करता है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "जब आपको किसी particular route के output को revalidate करना हो, तब इसका उपयोग करें।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "revalidatePath(`/blog/${slug}`);"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "तीनों APIs में अंतर"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "API"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "व्यवहार"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "कब इस्तेमाल करें"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "updateTag()",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "तुरंत cache expire"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "User को तुरंत अपना नया data दिखाना हो"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "revalidateTag(tag, \"max\")",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Stale-While-Revalidate"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "पुराना data कुछ समय दिखाना स्वीकार्य हो"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "revalidatePath()",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Specific route revalidate"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "किसी particular page को target करना हो"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "महत्वपूर्ण: इन तीनों APIs को एक जैसा न समझें। हमेशा user की consistency requirement के अनुसार सही API चुनें।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "4. Cache Invalidation Matrix तैयार करें"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "किसी भी data को update करने से पहले यह पता लगाना जरूरी है कि उस data का उपयोग application में किन-किन जगहों पर हो रहा है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण के लिए, मान लीजिए आपकी application में एक Article है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उस Article का data इन जगहों पर इस्तेमाल हो रहा है:"
+              }
+            ]
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "start": 1,
+              "type": null
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Article Detail Page"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Blog Index Page"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Category Page"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Homepage Feature List"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "अब अगर कोई Article update होता है, तो केवल उसकी Detail Page को revalidate करना पर्याप्त नहीं होगा।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "हो सकता है कि Blog Index या Homepage पर अभी भी पुराना Article दिखाई दे।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसी समस्या से बचने के लिए एक Cache Invalidation Matrix बनाएं।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "उदाहरण:"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Page / View"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Cache Tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Route"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Article Detail"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "article:some-slug",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "/blog/some-slug",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Blog Index"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "articles:list",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "/blog",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Category Page"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Category-specific tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "/category/tech",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Homepage"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "articles:list",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "textAlign": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "/",
+                            "marks": [
+                              {
+                                "type": "code",
+                                "attrs": {
+                                  "language": "text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इस Matrix से आपको स्पष्ट हो जाता है कि कौन-सा data किन-किन pages पर इस्तेमाल हो रहा है और update होने पर किन cache dependencies को invalidate करना है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इससे एक आम समस्या से बचा जा सकता है:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Detail Page पर नया data दिखाई देता है, लेकिन Blog Index या Homepage पर पुराना data दिखाई देता रहता है।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "5. Next.js 16 के लिए Version-Sensitive API नोट"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "यह जानकारी Next.js 16 के Cache Components Model पर आधारित है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Next.js 16 में Stale-While-Revalidate behavior के लिए इस तरह लिखें:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "revalidateTag(tag, \"max\");"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "पुराना one-argument syntax:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "typescript"
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "language": "typescript",
+              "filename": ""
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "revalidateTag(tag);"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Deprecated है।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "इसलिए नए implementation में explicit "
+              },
+              {
+                "type": "text",
+                "text": "\"max\"",
+                "marks": [
+                  {
+                    "type": "code",
+                    "attrs": {
+                      "language": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " profile का उपयोग करें।"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "textAlign": null,
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "निष्कर्ष"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "एक अच्छी caching strategy बनाने के लिए केवल cache enable करना पर्याप्त नहीं है। आपको यह तय करना होगा कि कौन-सा data cache होगा, किस tag से identify होगा और update होने पर उसे किस तरह invalidate किया जाएगा।"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "याद रखें:"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Cache Components: तय करता है कि क्या cache करना है।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Cache Tags: बताते हैं कि कौन-सा data cache से जुड़ा है।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "updateTag(): तुरंत नया data दिखाने के लिए।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "revalidateTag(): Stale-While-Revalidate behavior के लिए।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "revalidatePath(): Specific route को revalidate करने के लिए।"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "textAlign": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Invalidation Matrix: यह सुनिश्चित करने के लिए कि update के बाद सभी संबंधित pages सही data दिखाएँ।"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "सबसे महत्वपूर्ण बात: Caching का उद्देश्य केवल application को तेज बनाना नहीं है, बल्कि यह सुनिश्चित करना भी है कि user को सही समय पर सही data मिले।"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Use Cache Components intentionally"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "updateTag(tag) immediately expires tagged data for read-your-own-writes behavior and is intended for Server Actions."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "revalidateTag(tag, \"max\") uses stale-while-revalidate behavior so stale content may be served while fresh content is recomputed."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "revalidatePath(path) targets a route path when the route output itself needs revalidation."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Do not treat these APIs as interchangeable; select the behavior that matches the user-visible consistency requirement."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "language": "ts",
+            "filename": "article-cache.ts"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "export const ARTICLE_LIST_TAG = \"articles:list\";\n\nexport function articleTag(slug: string) {\n  return `article:${slug}`;\n}\n\n// In a Server Action after a successful write:\n// updateTag(ARTICLE_LIST_TAG);\n// updateTag(articleTag(slug));\n\n// For stale-while-revalidate behavior where appropriate:\n// revalidateTag(ARTICLE_LIST_TAG, \"max\");\n\n// To target a specific route surface:\n// revalidatePath(`/blog/${slug}`);"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Design a cache invalidation matrix"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Before implementing a write, list the views that depend on the changed record: the article detail page, blog index, category page, and homepage feature list. Associate those views with the data tags and route paths they use. This small matrix prevents the classic failure where the detail page is fresh but the article remains stale on the index page."
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": null
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Version-sensitive API note: ",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "This article describes the Next.js 16 Cache Components model. In Next.js 16, use the explicit revalidateTag(tag, \"max\") profile for stale-while-revalidate behavior; the older one-argument form is deprecated."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          }
         }
       ]
-    }
+    },
+    "schemaVersion": 1
   },
   {
     "id": "post-006",
@@ -1016,10 +3861,10 @@
     "coverImageWidth": 1600,
     "coverImageHeight": 900,
     "publishedAt": "2026-11-10T09:00:00.000Z",
-    "updatedAt": "2026-11-22T09:00:00.000Z",
+    "updatedAt": "2026-12-22T20:15:42.344Z",
     "status": "published",
     "featured": false,
-    "readingTimeMinutes": 9,
+    "readingTimeMinutes": 2,
     "seo": {
       "title": "Next.js Streaming, Suspense, Loading and Error Boundaries",
       "description": "Build resilient App Router experiences with section-level Suspense, loading.tsx, error.tsx, and notFound().",
@@ -1082,8 +3927,8 @@
       {
         "type": "callout",
         "tone": "note",
-        "title": "A useful distinction",
-        "text": "An unknown article slug is a not-found condition, not automatically an unexpected runtime error. Reserve error.tsx for failures that the application did not intentionally model as normal outcomes."
+        "title": "Note",
+        "text": "A useful distinction: An unknown article slug is a not-found condition, not automatically an unexpected runtime error. Reserve error.tsx for failures that the application did not intentionally model as normal outcomes."
       }
     ],
     "relatedPostSlugs": [
@@ -1100,8 +3945,233 @@
           "type": "paragraph",
           "text": "Suspense और loading.tsx की मदद से पेज का मुख्य ढांचा तुरंत दिखाया जा सकता है जबकि शेष डेटा बैकग्राउंड में तैयार होता है।"
         }
+      ],
+      "doc": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Suspense और loading.tsx की मदद से पेज का मुख्य ढांचा तुरंत दिखाया जा सकता है जबकि शेष डेटा बैकग्राउंड में तैयार होता है।"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A page is not a single indivisible unit of waiting. Its heading, navigation, summary, and slower data-driven sections can have different readiness times. Streaming lets the application send useful parts of the interface while slower work is still resolving."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Place Suspense around meaningful regions"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A good fallback explains what is loading and reserves enough space to avoid a jarring layout shift. Keep the boundary close to the asynchronous section it represents. If the whole page is wrapped in one generic spinner, fast content is hidden behind the slowest section and the interface communicates less than it already knows."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "language": "tsx",
+            "filename": "page.tsx"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "import { Suspense } from \"react\";\nimport { ArticleFeed } from \"@/features/articles/article-feed\";\nimport { ArticleFeedSkeleton } from \"@/features/articles/article-feed-skeleton\";\n\nexport default function HomePage() {\n  return (\n    <main>\n      <h1>Field Notes</h1>\n      <p>Ideas and practices for building thoughtful software.</p>\n      <Suspense fallback={<ArticleFeedSkeleton />}>\n        <ArticleFeed />\n      </Suspense>\n    </main>\n  );\n}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Use route-level loading and error conventions"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "loading.tsx provides a route-segment loading UI and participates in the framework's streaming behavior. error.tsx defines a client error boundary for unexpected errors in the segment and should provide a clear recovery action when recovery is possible. not-found.tsx represents a missing resource. These files describe different states and should not be used interchangeably."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Use loading UI while expected asynchronous work is pending."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Use error boundaries for unexpected failures that need recovery or escalation."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Call notFound() when the requested article or resource does not exist or is not publicly available."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Keep the root layout robust because a segment error boundary cannot replace every failure in the application shell."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "textAlign": null,
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Make fallbacks part of the design system"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Skeletons should match the shape of the content they replace. Avoid animated placeholders that imply progress where no meaningful progress measurement exists. Respect reduced-motion preferences and ensure that status text remains understandable to assistive technology."
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": null
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A useful distinction: ",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "An unknown article slug is a not-found condition, not automatically an unexpected runtime error. Reserve error.tsx for failures that the application did not intentionally model as normal outcomes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": null
+          }
+        }
       ]
-    }
+    },
+    "schemaVersion": 1
   },
   {
     "id": "post-008",

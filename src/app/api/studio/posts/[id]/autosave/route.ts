@@ -1,4 +1,4 @@
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
 import { isEditor } from "@/lib/authorization";
 import { PersistentStorageRequiredError } from "@/lib/posts-repository";
@@ -107,8 +107,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   if (updated.status === "published") {
-    updateTag("blog-posts");
-    updateTag(`post-${updated.slug}`);
+    revalidateTag("blog-posts", "max");
+    revalidateTag(`post-${updated.slug}`, "max");
     revalidatePath(`/en/blog/${updated.slug}`);
     revalidatePath(`/hi/blog/${updated.slug}`);
     revalidatePath("/en/blog");

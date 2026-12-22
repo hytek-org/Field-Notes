@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { StudioPostForm } from "@/components/studio-post-form";
 import { requireEditor } from "@/lib/dal";
+import { getDictionary, getLocale } from "@/lib/i18n";
 
 export const instant = false;
 
@@ -21,6 +22,8 @@ async function NewPostContent({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
+  const locale = getLocale(lang);
+  const dict = getDictionary(locale);
   await requireEditor(lang);
 
   return (
@@ -30,19 +33,18 @@ async function NewPostContent({
         className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Back to Studio</span>
+        <span>{dict.backToStudio}</span>
       </Link>
 
       <div className="mt-4">
         <h1 className="font-display text-3xl font-medium tracking-tight text-foreground text-balance sm:text-4xl">
-          Create a new{" "}
+          {dict.createArticle}{" "}
           <span className="font-serif italic font-normal text-foreground/85">
-            article.
+            {dict.createArticleItalic}
           </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Compose in English and Hindi, configure taxonomy, and publish
-          directly to the journal.
+          {dict.createArticleDescription}
         </p>
       </div>
 

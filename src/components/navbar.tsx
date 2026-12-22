@@ -77,7 +77,7 @@ export function Navbar() {
                 width={28}
                 height={28}
                 className="h-full w-full object-cover"
-                priority
+                preload
               />
             </span>
             <span className="font-display text-lg font-medium tracking-tight text-foreground">
@@ -105,7 +105,7 @@ export function Navbar() {
                 {item.active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[19px] h-[2px] bg-primary"
+                    className="absolute inset-x-0 -bottom-4.75 h-0.5 bg-primary"
                   />
                 )}
               </Link>
