@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement to the starter.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the developer or publishing workflow this would improve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Integration scope
+      options:
+        - label: This can remain provider-independent.
+        - label: This proposal depends on a specific provider.

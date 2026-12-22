@@ -1,4 +1,5 @@
 import "server-only";
+import { getDemoEditorUser } from "./demo-session.ts";
 
 export type CurrentUser = {
   id: string;
@@ -6,10 +7,6 @@ export type CurrentUser = {
   role: "reader" | "editor";
 };
 
-export async function getCurrentUser(): Promise<CurrentUser> {
-  return {
-    id: "editorial-team",
-    name: "Field Notes Editorial",
-    role: "editor",
-  };
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  return getDemoEditorUser(process.env.DEMO_EDITOR, process.env.NODE_ENV);
 }

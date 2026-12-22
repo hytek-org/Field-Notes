@@ -8,6 +8,7 @@ import { useTheme } from "@/components/theme-provider";
 import { Sun, Moon, Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getDictionary, getLocale } from "@/lib/i18n";
+import { siteConfig } from "@/config/site";
 
 export function Navbar() {
   const params = useParams<{ lang?: string }>();
@@ -71,8 +72,8 @@ export function Navbar() {
           >
             <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card">
               <Image
-                src="/images/logo.png"
-                alt="Field Notes"
+                src={siteConfig.logo}
+                alt={siteConfig.name}
                 width={28}
                 height={28}
                 className="h-full w-full object-cover"
@@ -80,7 +81,7 @@ export function Navbar() {
               />
             </span>
             <span className="font-display text-lg font-medium tracking-tight text-foreground">
-              Field Notes
+              {siteConfig.name}
             </span>
           </Link>
 

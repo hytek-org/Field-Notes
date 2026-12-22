@@ -9,6 +9,7 @@ import { Sun, Moon } from "lucide-react";
 import * as React from "react";
 import { getDictionary, getLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
 
 export function StudioHeader() {
   const params = useParams<{ lang?: string }>();
@@ -31,15 +32,15 @@ export function StudioHeader() {
           <Link href={`/${lang}/studio`} className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card">
               <Image
-                src="/images/logo.png"
-                alt="Field Notes"
+                src={siteConfig.logo}
+                alt={siteConfig.name}
                 width={28}
                 height={28}
                 className="h-full w-full object-cover"
               />
             </span>
             <span className="font-display text-base font-medium tracking-tight text-foreground">
-              Field Notes
+              {siteConfig.name}
             </span>
           </Link>
           <span className="text-border">/</span>

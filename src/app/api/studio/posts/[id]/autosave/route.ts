@@ -1,5 +1,8 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
+import { isEditor } from "@/lib/authorization";
+import { PersistentStorageRequiredError } from "@/lib/posts-repository";
+import { hasPostSaveConflict } from "@/lib/post-conflict";
 import { validateAndSanitizeTiptapDoc } from "@/lib/editor-validation";
 import {
   extractDocPlainText,
@@ -13,7 +16,7 @@ type RouteContext = {
 
 export async function PATCH(request: Request, context: RouteContext) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "editor") {
+  if (!isEditor(user)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -33,7 +36,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const expectedUpdatedAt =
     typeof body.expectedUpdatedAt === "string" ? body.expectedUpdatedAt : null;
 
-  if (expectedUpdatedAt && existing.updatedAt !== expectedUpdatedAt) {
+  if (hasPostSaveConflict(expectedUpdatedAt, existing.updatedAt)) {
     return Response.json(
       {
         error: "A newer version of this article exists on the server.",
@@ -75,21 +78,29 @@ export async function PATCH(request: Request, context: RouteContext) {
     ? Math.max(1, Math.ceil(words / 200))
     : existing.readingTimeMinutes;
 
-  const updated = await autosavePost(id, {
-    title,
-    subtitle,
-    excerpt,
-    content,
-    doc: doc ?? existing.doc,
-    readingTimeMinutes,
-    hiTitle: typeof body.hiTitle === "string" ? body.hiTitle.trim() : undefined,
-    hiSubtitle:
-      typeof body.hiSubtitle === "string" ? body.hiSubtitle.trim() : undefined,
-    hiExcerpt:
-      typeof body.hiExcerpt === "string" ? body.hiExcerpt.trim() : undefined,
-    hiContent: hiDoc ? tiptapDocToArticleBlocks(hiDoc) : undefined,
-    hiDoc: hiDoc ?? undefined,
-  });
+  let updated;
+  try {
+    updated = await autosavePost(id, {
+      title,
+      subtitle,
+      excerpt,
+      content,
+      doc: doc ?? existing.doc,
+      readingTimeMinutes,
+      hiTitle: typeof body.hiTitle === "string" ? body.hiTitle.trim() : undefined,
+      hiSubtitle:
+        typeof body.hiSubtitle === "string" ? body.hiSubtitle.trim() : undefined,
+      hiExcerpt:
+        typeof body.hiExcerpt === "string" ? body.hiExcerpt.trim() : undefined,
+      hiContent: hiDoc ? tiptapDocToArticleBlocks(hiDoc) : undefined,
+      hiDoc: hiDoc ?? undefined,
+    });
+  } catch (error) {
+    if (error instanceof PersistentStorageRequiredError) {
+      return Response.json({ error: error.message }, { status: 503 });
+    }
+    throw error;
+  }
 
   if (!updated) {
     return Response.json({ error: "Article not found" }, { status: 404 });

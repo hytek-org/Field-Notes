@@ -6,7 +6,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ArticleBlocks } from "@/components/article-blocks";
 import { getPublishedPost, getPublishedPosts } from "@/lib/posts";
-import { localizePost, getDictionary, getLocale } from "@/lib/i18n";
+import {
+  hasTranslation,
+  localizePost,
+  getDictionary,
+  getLocale,
+} from "@/lib/i18n";
+import { getLocalizedMetadata } from "@/lib/seo";
 
 type ArticlePageProps = {
   params: Promise<{ lang: string; slug: string }>;
@@ -29,29 +35,22 @@ export async function generateMetadata({
   if (!rawPost) {
     return {
       title: "Article not found",
+      robots: { index: false, follow: false },
     };
   }
 
   const post = localizePost(rawPost, lang);
-  const articlePath = `/${lang}/blog/${post.slug}`;
-
-  return {
+  return getLocalizedMetadata({
+    lang: getLocale(lang),
+    path: `/blog/${post.slug}`,
     title: lang === "hi" ? post.title : post.seo.title || post.title,
     description:
       lang === "hi" ? post.excerpt : post.seo.description || post.excerpt,
     keywords: post.seo.keywords,
-    alternates: {
-      canonical: articlePath,
-    },
-    openGraph: {
-      title: lang === "hi" ? post.title : post.seo.title || post.title,
-      description:
-        lang === "hi" ? post.excerpt : post.seo.description || post.excerpt,
-      type: "article",
-      url: articlePath,
-      images: [post.coverImage],
-    },
-  };
+    type: "article",
+    image: post.coverImage,
+    hindiAvailable: hasTranslation(rawPost, "hi"),
+  });
 }
 
 function ArticleFallback() {

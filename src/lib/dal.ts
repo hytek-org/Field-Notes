@@ -2,11 +2,12 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { findPostBySlug } from "@/lib/posts-repository";
 import { getCurrentUser } from "@/lib/session";
+import { isEditor } from "@/lib/authorization";
 
 export async function requireEditor(lang: string) {
   const user = await getCurrentUser();
 
-  if (!user || user.role !== "editor") {
+  if (!isEditor(user)) {
     redirect(`/${lang}`);
   }
 
@@ -31,9 +32,9 @@ export async function getPostForViewer(slug: string) {
   }
 
   const isAuthor = user.id === post.authorId;
-  const isEditor = user.role === "editor";
+  const canEdit = isEditor(user);
 
-  if (!isAuthor && !isEditor) {
+  if (!isAuthor && !canEdit) {
     return null;
   }
 

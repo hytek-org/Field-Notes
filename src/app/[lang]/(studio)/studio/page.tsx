@@ -9,6 +9,7 @@ import {
   togglePostStatusAction,
 } from "@/app/[lang]/(studio)/studio/actions";
 import { DeletePostDialog } from "@/components/delete-post-dialog";
+import { siteConfig } from "@/config/site";
 
 export const instant = false;
 
@@ -23,10 +24,13 @@ function StudioFallback() {
 
 async function StudioDashboardContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const { lang } = await params;
+  const { error } = await searchParams;
   await requireEditor(lang);
   const dict = getDictionary(getLocale(lang));
   const posts = await listAllPosts();
@@ -35,10 +39,18 @@ async function StudioDashboardContent({
 
   return (
     <section className="space-y-10">
+      {error === "storage-required" && (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-foreground"
+        >
+          {dict.storageUnavailable}
+        </p>
+      )}
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
         <div>
           <span className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-            Field Notes
+            {siteConfig.name}
           </span>
           <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {dict.editorialStudio}
@@ -144,12 +156,14 @@ async function StudioDashboardContent({
 
 export default function StudioPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   return (
     <Suspense fallback={<StudioFallback />}>
-      <StudioDashboardContent params={params} />
+      <StudioDashboardContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

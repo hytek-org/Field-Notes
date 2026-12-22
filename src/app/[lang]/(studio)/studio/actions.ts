@@ -13,6 +13,7 @@ import {
 import {
   createPost,
   deletePost,
+  PersistentStorageRequiredError,
   togglePostStatus,
   updatePost,
 } from "@/lib/posts-repository";
@@ -143,11 +144,19 @@ export async function createStudioPostAction(
     return { message: "Please correct the highlighted fields.", fieldErrors };
   }
 
-  const post = await createPost({
-    ...data,
-    author: editor.name,
-    authorId: editor.id,
-  });
+  let post;
+  try {
+    post = await createPost({
+      ...data,
+      author: editor.name,
+      authorId: editor.id,
+    });
+  } catch (error) {
+    if (error instanceof PersistentStorageRequiredError) {
+      return { message: error.message };
+    }
+    throw error;
+  }
 
   invalidateAll(lang, post.slug);
   redirect(`/${lang}/studio`);
@@ -171,7 +180,15 @@ export async function updateStudioPostAction(
     return { message: "Please correct the highlighted fields.", fieldErrors };
   }
 
-  const updated = await updatePost(id, data);
+  let updated;
+  try {
+    updated = await updatePost(id, data);
+  } catch (error) {
+    if (error instanceof PersistentStorageRequiredError) {
+      return { message: error.message };
+    }
+    throw error;
+  }
   if (!updated) {
     return { message: "Article not found." };
   }
@@ -186,7 +203,15 @@ export async function togglePostStatusAction(formData: FormData) {
   if (!isLocale(lang) || !id) return;
 
   await requireEditor(lang);
-  const updated = await togglePostStatus(id);
+  let updated;
+  try {
+    updated = await togglePostStatus(id);
+  } catch (error) {
+    if (error instanceof PersistentStorageRequiredError) {
+      redirect(`/${lang}/studio?error=storage-required`);
+    }
+    throw error;
+  }
   invalidateAll(lang, updated?.slug);
 }
 
@@ -196,6 +221,13 @@ export async function deletePostAction(formData: FormData) {
   if (!isLocale(lang) || !id) return;
 
   await requireEditor(lang);
-  await deletePost(id);
+  try {
+    await deletePost(id);
+  } catch (error) {
+    if (error instanceof PersistentStorageRequiredError) {
+      redirect(`/${lang}/studio?error=storage-required`);
+    }
+    throw error;
+  }
   invalidateAll(lang);
 }

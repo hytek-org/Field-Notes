@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const supportedLocales = ["en", "hi"];
+import { isLocale, selectLocale } from "./lib/i18n";
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const firstSegment = pathname.split("/")[1];
 
-  if (supportedLocales.includes(firstSegment)) {
+  if (isLocale(firstSegment)) {
     return NextResponse.next();
   }
 
-  const acceptLanguage =
-    request.headers.get("accept-language")?.toLowerCase() ?? "";
-
-  const locale = acceptLanguage.startsWith("hi") ? "hi" : "en";
+  const locale = selectLocale(request.headers.get("accept-language"));
 
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;

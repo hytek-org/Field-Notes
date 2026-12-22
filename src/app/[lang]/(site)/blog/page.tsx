@@ -1,8 +1,26 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { PostSearch } from "@/components/post-search";
-import { ActivityFeed } from "@/components/activity-feed";
 import { getPublishedPosts } from "@/lib/posts";
 import { getDictionary, getLocale, localizePost } from "@/lib/i18n";
+import { getLocalizedMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = getLocale(rawLang);
+  const dict = getDictionary(lang);
+
+  return getLocalizedMetadata({
+    lang,
+    path: "/blog",
+    title: dict.theJournal,
+    description: dict.aboutPageP2,
+  });
+}
 
 function BlogIndexFallback() {
   return (
@@ -56,7 +74,6 @@ async function BlogIndexContent({
             {dict.blog}
           </h1>
         </div>
-        <ActivityFeed />
       </div>
 
       <div className="mt-8">

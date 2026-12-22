@@ -1,9 +1,28 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getPublishedPosts } from "@/lib/posts";
 import { getDictionary, getLocale, localizePost } from "@/lib/i18n";
+import { getLocalizedMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = getLocale(rawLang);
+  const dict = getDictionary(lang);
+
+  return getLocalizedMetadata({
+    lang,
+    path: "",
+    title: dict.heroBadge,
+    description: dict.heroDesc,
+  });
+}
 
 function EditorialSkeleton() {
   return (

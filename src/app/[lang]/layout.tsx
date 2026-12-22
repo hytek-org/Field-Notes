@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { isLocale, locales } from "@/lib/i18n";
+import { siteConfig } from "@/config/site";
 import "../globals.css";
 
 const inter = Inter({
@@ -47,18 +48,19 @@ const notoDevanagari = Noto_Sans_Devanagari({
 
 export const metadata: Metadata = {
   title: {
-    default: "Field Notes",
-    template: "%s | Field Notes",
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    "Ideas, stories, and practical notes worth keeping. An independent digital publication on software architecture, design, and engineering craft.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  description: siteConfig.description,
+  metadataBase: new URL(siteConfig.url),
+  openGraph: {
+    siteName: siteConfig.name,
+    type: "website",
+  },
   icons: {
-    icon: "/images/logo.png",
-    shortcut: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: siteConfig.favicon,
+    shortcut: siteConfig.favicon,
+    apple: siteConfig.favicon,
   },
 };
 

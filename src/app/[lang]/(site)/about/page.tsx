@@ -1,6 +1,25 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/i18n";
+import { getLocalizedMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = getLocale(rawLang);
+  const dict = getDictionary(lang);
+
+  return getLocalizedMetadata({
+    lang,
+    path: "/about",
+    title: dict.about,
+    description: dict.aboutPageP1,
+  });
+}
 
 export default async function AboutPage({
   params,

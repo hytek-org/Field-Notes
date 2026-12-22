@@ -1,6 +1,7 @@
-import type { BlogPost } from "@/types/post";
+import type { BlogPost } from "../types/post";
+import { siteConfig } from "../config/site.ts";
 
-export const locales = ["en", "hi"] as const;
+export const locales = siteConfig.locales;
 
 export type Locale = (typeof locales)[number];
 
@@ -41,20 +42,16 @@ const dictionaries = {
     recentlyPublished: "Recently",
     recentlyPublishedItalic: "published.",
     exploreAll: "Explore all articles",
-    heroBadge: "Next.js 16 & React 19 Publishing Platform",
+    heroBadge: "A Bilingual Editorial Starter for Next.js",
     heroBadgeRight: "EN / HI Locales",
     heroTitle: "Ideas, stories, and practical notes",
     heroTitleItalic: "worth keeping.",
     heroDesc:
-      "Field Notes is a thoughtful, full-stack blog and digital publishing platform. Explore curated essays on design, work, and creativity—or step into the Editorial Studio to write, validate, and publish new articles.",
+      "Build a bilingual publication with English and Hindi article editing, a Tiptap-powered studio, and bring-your-own authentication, database, and media storage.",
     heroPrimaryCta: "Explore the Journal",
     heroSecondaryCta: "Inspect Architecture",
-    heroTrust1: "Trusted by 40+ product leaders",
-    heroTrust2: "4.98/5 partner satisfaction",
-    heroTrust3: "WCAG AA & 100 Lighthouse",
     heroCardLabel: "Editorial Pipeline",
     heroCardValue: "RSC + Server Actions",
-    trustedByTitle: "Trusted by category-defining teams",
     aboutBadge: "01 / About the Journal",
     aboutTitle: "A calm reading space,",
     aboutTitleItalic: "backed by modern architecture.",
@@ -70,19 +67,15 @@ const dictionaries = {
     aboutPageTitleItalic: "thoughtful work,",
     aboutPageTitle2: "and practical ideas.",
     aboutPageP1:
-      "Field Notes is a modern, full-stack blog application built with Next.js 16 App Router, React 19, TypeScript, Server Components, Server Actions, and a controlled Data Access Layer.",
+      "Field Notes is an open-source bilingual publishing starter built with the Next.js App Router, React, TypeScript, and a Tiptap-powered editorial studio.",
     aboutPageP2:
       "It combines a calm, distraction-free public reading experience with an integrated Editorial Studio for creating and publishing new articles.",
     browseJournal: "Browse the Journal",
-    footerDesc:
-      "Independent digital publishing platform & journal crafting thoughtful essays on design, work, and technology.",
-    newsletterLabel: "Dispatch — Quarterly Notes",
-    newsletterPlaceholder: "you@company.com",
-    newsletterSuccess: "Subscribed. Welcome to Field Notes.",
-    newsletterError: "Please enter a valid email address.",
-    copyright: "© 2026 Field Notes. All rights reserved.",
-    privacy: "Privacy Policy",
-    terms: "Terms of Service",
+    newsletterLabel: "Newsletter",
+    newsletterUnavailable: "Newsletter sign-up is not configured for this starter.",
+    storageUnavailable:
+      "Editorial writes are disabled until a persistent repository is configured.",
+    copyright: "All rights reserved.",
     notFoundTitle: "Article not found",
     notFoundDesc: "This article may have been removed or is not published.",
     returnToJournal: "Return to the journal",
@@ -129,20 +122,16 @@ const dictionaries = {
     recentlyPublished: "हाल ही में",
     recentlyPublishedItalic: "प्रकाशित।",
     exploreAll: "सभी लेख देखें",
-    heroBadge: "Next.js 16 और React 19 प्रकाशन प्लेटफ़ॉर्म",
+    heroBadge: "Next.js के लिए द्विभाषी संपादकीय स्टार्टर",
     heroBadgeRight: "EN / HI भाषाएं",
     heroTitle: "विचार, कहानियां और व्यावहारिक नोट्स",
     heroTitleItalic: "सहेजने योग्य।",
     heroDesc:
-      "Field Notes एक विचारशील, फुल-स्टैक ब्लॉग और डिजिटल प्रकाशन प्लेटफ़ॉर्म है। डिज़ाइन, कार्य और रचनात्मकता पर चुनिंदा लेख पढ़ें—या नए लेख लिखने, सत्यापित करने और प्रकाशित करने के लिए संपादकीय स्टूडियो में जाएं।",
+      "अंग्रेज़ी और हिंदी में लेख लिखने, Tiptap संपादकीय स्टूडियो इस्तेमाल करने और अपना प्रमाणीकरण, डेटाबेस व मीडिया स्टोरेज जोड़ने के लिए द्विभाषी प्रकाशन साइट बनाएं।",
     heroPrimaryCta: "जर्नल देखें",
     heroSecondaryCta: "आर्किटेक्चर जांचें",
-    heroTrust1: "40+ प्रोडक्ट लीडर्स का भरोसा",
-    heroTrust2: "4.98/5 पार्टनर संतुष्टि",
-    heroTrust3: "WCAG AA और 100 लाइटहाउस",
     heroCardLabel: "संपादकीय पाइपलाइन",
     heroCardValue: "RSC + Server Actions",
-    trustedByTitle: "अग्रणी टीमों द्वारा विश्वसनीय",
     aboutBadge: "01 / जर्नल के बारे में",
     aboutTitle: "एक शांत पठन अनुभव,",
     aboutTitleItalic: "आधुनिक आर्किटेक्चर द्वारा समर्थित।",
@@ -158,19 +147,15 @@ const dictionaries = {
     aboutPageTitleItalic: "विचारशील कार्य,",
     aboutPageTitle2: "और व्यावहारिक विचारों का जर्नल।",
     aboutPageP1:
-      "Field Notes एक आधुनिक, फुल-स्टैक ब्लॉग एप्लिकेशन है जिसे Next.js 16 App Router, React 19, TypeScript, Server Components, Server Actions और एक नियंत्रित Data Access Layer के साथ बनाया गया है।",
+      "Field Notes एक ओपन-सोर्स द्विभाषी प्रकाशन स्टार्टर है, जो Next.js App Router, React, TypeScript और Tiptap संपादकीय स्टूडियो के साथ बनाया गया है।",
     aboutPageP2:
       "यह एक शांत पठन अनुभव को नए लेख बनाने और प्रकाशित करने के लिए एक एकीकृत संपादकीय स्टूडियो के साथ जोड़ता है।",
     browseJournal: "जर्नल ब्राउज़ करें",
-    footerDesc:
-      "डिज़ाइन, कार्य और तकनीक पर विचारशील लेख प्रकाशित करने वाला स्वतंत्र डिजिटल प्रकाशन प्लेटफ़ॉर्म।",
-    newsletterLabel: "डिस्पैच — त्रैमासिक नोट्स",
-    newsletterPlaceholder: "you@company.com",
-    newsletterSuccess: "सदस्यता सफल। Field Notes में आपका स्वागत है।",
-    newsletterError: "कृपया एक मान्य ईमेल पता दर्ज करें।",
-    copyright: "© 2026 Field Notes. सर्वाधिकार सुरक्षित।",
-    privacy: "गोपनीयता नीति",
-    terms: "सेवा की शर्तें",
+    newsletterLabel: "न्यूज़लेटर",
+    newsletterUnavailable: "इस स्टार्टर में न्यूज़लेटर साइन-अप कॉन्फ़िगर नहीं है।",
+    storageUnavailable:
+      "स्थायी रिपॉज़िटरी कॉन्फ़िगर होने तक संपादकीय बदलाव बंद हैं।",
+    copyright: "सर्वाधिकार सुरक्षित।",
     notFoundTitle: "लेख नहीं मिला",
     notFoundDesc: "यह लेख हटाया जा चुका है या अभी प्रकाशित नहीं हुआ है।",
     returnToJournal: "जर्नल पर वापस जाएं",
@@ -188,11 +173,49 @@ export function isLocale(value: string): value is Locale {
 }
 
 export function getLocale(value?: string): Locale {
-  return value && isLocale(value) ? value : "en";
+  return value && isLocale(value) ? value : siteConfig.defaultLocale;
+}
+
+export function selectLocale(acceptLanguage?: string | null): Locale {
+  const candidates = (acceptLanguage ?? "")
+    .split(",")
+    .map((entry) => {
+      const [language = "", qualityPart] = entry.trim().split(";");
+      const quality = qualityPart?.trim().startsWith("q=")
+        ? Number(qualityPart.trim().slice(2))
+        : 1;
+      return { language: language.toLowerCase(), quality };
+    })
+    .filter(({ language, quality }) => language && quality > 0 && quality <= 1)
+    .sort((a, b) => b.quality - a.quality);
+
+  for (const { language } of candidates) {
+    const locale = language.split("-")[0];
+    if (isLocale(locale)) return locale;
+  }
+
+  return siteConfig.defaultLocale;
 }
 
 export function getDictionary(locale: Locale) {
-  return dictionaries[locale];
+  return Object.fromEntries(
+    Object.entries(dictionaries[locale]).map(([key, value]) => [
+      key,
+      value.replaceAll("Field Notes", siteConfig.name),
+    ]),
+  ) as Record<keyof (typeof dictionaries)["en"], string>;
+}
+
+export function hasTranslation(post: BlogPost, locale: string): boolean {
+  if (locale === "en") return true;
+  if (locale !== "hi" || !post.hi) return false;
+
+  const translationHasContent =
+    post.hi.content?.length > 0 || (post.hi.doc?.content?.length ?? 0) > 0;
+
+  return Boolean(
+    post.hi.title?.trim() && post.hi.excerpt?.trim() && translationHasContent,
+  );
 }
 
 export function localizePost(post: BlogPost, lang: string): BlogPost {
