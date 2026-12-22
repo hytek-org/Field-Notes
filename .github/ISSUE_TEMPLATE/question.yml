@@ -1,0 +1,23 @@
+name: Question
+description: Ask about setup, configuration, or intended behavior.
+title: "[Question]: "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues and the [project documentation](https://github.com/hytek-org/Field-Notes/tree/main/docs) first. Do not include secrets, private user data, or production credentials.
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Include the route, integration, or workflow you are asking about.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What have you tried?
+      description: Share the relevant setup and steps, with credentials removed.
+    validations:
+      required: true

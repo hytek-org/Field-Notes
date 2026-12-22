@@ -1,6 +1,19 @@
 # Field Notes
 
-**A bilingual editorial starter for Next.js.**
+<p align="center">
+  <strong>A bilingual editorial starter for Next.js.</strong><br />
+  A considered reading experience and Tiptap-powered studio for publishing in English and Hindi.
+</p>
+
+<p align="center">
+  <a href="https://github.com/hytek-org/Field-Notes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hytek-org/Field-Notes/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/hytek-org/Field-Notes/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/hytek-org/Field-Notes" /></a>
+  <a href="https://nodejs.org/"><img alt="Node.js 22.6 or newer" src="https://img.shields.io/badge/Node.js-22.6%2B-339933?logo=node.js&logoColor=white" /></a>
+</p>
+
+<p align="center">
+  <img src="public/marketing/hero-studio.png" alt="Field Notes public publication and editorial studio preview" width="100%" />
+</p>
 
 Field Notes is an open-source publishing website and Tiptap-powered editorial studio. It includes English and Hindi authoring, a public reading experience, and clear integration points for your own authentication, database, media storage, newsletter, and deployment infrastructure. It is a starter to build on, not a hosted CMS.
 
@@ -17,7 +30,67 @@ Field Notes is an open-source publishing website and Tiptap-powered editorial st
 
 ## Screenshots
 
-This checkout does not yet include verified screenshots. Capture the current public homepage, an article, and the Studio after configuring local demo access, then add the image files here. No demo or hosted URL is assumed.
+The gallery uses the product visuals maintained in [`public/marketing/`](public/marketing/). They show the publication, responsive reading surfaces, and editorial workflows; exact content and appearance can vary with configuration.
+
+<table>
+  <tbody>
+    <tr>
+      <td width="50%">
+        <img src="public/marketing/public-site.jpg" alt="Public publication homepage" width="100%" loading="lazy" />
+        <p><strong>Public publication</strong><br /><sub>Homepage and featured article layout</sub></p>
+      </td>
+      <td width="50%">
+        <img src="public/marketing/public-blog.png" alt="Searchable article index with category filters" width="100%" loading="lazy" />
+        <p><strong>Journal index</strong><br /><sub>Search, topic filters, and article cards</sub></p>
+      </td>
+    </tr>
+    <tr>
+      <td width="50%">
+        <img src="public/marketing/public-mobile-blog.jpg" alt="Mobile article index and article reading views" width="100%" loading="lazy" />
+        <p><strong>Mobile reading</strong><br /><sub>Responsive journal and article views</sub></p>
+      </td>
+      <td width="50%">
+        <img src="public/marketing/themes.jpg" alt="Light and dark English and Hindi reading themes" width="100%" loading="lazy" />
+        <p><strong>Language and themes</strong><br /><sub>English and Hindi with light and dark modes</sub></p>
+      </td>
+    </tr>
+    <tr>
+      <td width="50%">
+        <img src="public/marketing/editorial-studio.jpg" alt="Editorial Studio article management view" width="100%" loading="lazy" />
+        <p><strong>Editorial Studio</strong><br /><sub>Draft and published article management</sub></p>
+      </td>
+      <td width="50%">
+        <img src="public/marketing/en-authoring.jpg" alt="English article authoring form and rich text editor" width="100%" loading="lazy" />
+        <p><strong>English authoring</strong><br /><sub>Article details, taxonomy, and editing tools</sub></p>
+      </td>
+    </tr>
+    <tr>
+      <td width="50%">
+        <img src="public/marketing/hi-authoring.jpg" alt="Hindi article authoring form and rich text editor" width="100%" loading="lazy" />
+        <p><strong>Hindi authoring</strong><br /><sub>A separate Hindi edition and editor document</sub></p>
+      </td>
+      <td width="50%">
+        <img src="public/marketing/our-editor.jpg" alt="New article editor with publishing and taxonomy controls" width="100%" loading="lazy" />
+        <p><strong>Writing workflow</strong><br /><sub>New article composition and publishing controls</sub></p>
+      </td>
+    </tr>
+    <tr>
+      <td width="50%">
+        <img src="public/marketing/tiptap-editor.png" alt="Tiptap editor with formatting toolbar and slash command menu" width="100%" loading="lazy" />
+        <p><strong>Tiptap editor</strong><br /><sub>Formatting, structured content, and editor commands</sub></p>
+      </td>
+      <td width="50%">
+        <img src="public/marketing/pen-write.jpg" alt="Fountain pen writing on a notebook" width="100%" loading="lazy" />
+        <p><strong>Editorial imagery</strong><br /><sub>A quiet visual for the writing experience</sub></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p align="center">
+  <img src="public/marketing/architecture-img.jpg" alt="Desktop, tablet, and mobile publication preview" width="100%" loading="lazy" />
+</p>
+<p align="center"><sub>Responsive publication preview across desktop, tablet, and mobile.</sub></p>
 
 ## Technology
 
@@ -36,8 +109,8 @@ This checkout does not yet include verified screenshots. Capture the current pub
 Requirements: Node.js 22.6 or newer and npm.
 
 ```bash
-git clone <your-repository-url> field-notes
-cd field-notes
+git clone https://github.com/hytek-org/Field-Notes.git
+cd Field-Notes
 npm install
 ```
 
@@ -113,9 +186,11 @@ npm run build
 
 `npm test` uses the existing Node.js `node:test` framework. `npm run typecheck` runs `tsc --noEmit`.
 
-## GitHub template repositories
+## GitHub and community
 
-To distribute this as a GitHub template, open the repository’s **Settings → General** and enable **Template repository**. This checkout does not claim that setting is enabled. Contributors can read [CONTRIBUTING.md](CONTRIBUTING.md); bug and feature issue templates are under `.github/ISSUE_TEMPLATE/`.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution process. Use the issue forms for bugs, feature requests, and project questions. Read [SUPPORT.md](SUPPORT.md) for help channels and [SECURITY.md](SECURITY.md) before reporting a vulnerability.
+
+Maintainers can use the [GitHub repository setup checklist](docs/github-setup-checklist.md) for branch protection, security settings, repository metadata, and template-repository setup. The public repository is not currently configured as a GitHub template; enable that setting only when you want users to create repositories from this starter.
 
 ## License
 

@@ -2,6 +2,8 @@
 
 Thanks for helping improve Field Notes. Keep changes focused on the publishing starter and preserve the existing English/Hindi authoring workflow.
 
+Before starting a substantial change, search open issues and open a feature request when the intended behavior or integration boundary needs discussion. For setup questions, use the Question form. Do not use public issues for security reports; follow [SECURITY.md](SECURITY.md).
+
 ## Development setup
 
 1. Use Node.js 22.6 or newer.
@@ -30,8 +32,14 @@ npm run build
 
 ## Pull requests
 
-Explain the behavior change, list the checks you ran, and include screenshots only when they are captures of the current app. Never include secrets in screenshots, logs, or example files.
+Open pull requests against `main`. Explain the behavior change, list the checks you ran, and call out configuration, migration, or provider-specific effects. Include screenshots when they help explain a user-facing change. Never include secrets, credentials, or private user data in screenshots, logs, or example files.
+
+The repository CI workflow runs the test suite, lint, type checks, and production build for pull requests and pushes to `main`. Fix failing checks before asking for review.
+
+## Community standards
+
+Follow the [Code of Conduct](CODE_OF_CONDUCT.md). For help, see [SUPPORT.md](SUPPORT.md). Maintainers can review the [GitHub repository setup checklist](docs/github-setup-checklist.md) for repository-level settings that cannot be stored in this checkout.
 
 ## GitHub template setup
 
-If you are publishing this as a starter template, enable **Template repository** in GitHub repository settings after creating the repository. That setting cannot be enabled from this source tree.
+To let users create repositories from this starter, maintainers need to enable **Template repository** under **Settings → General**. That setting cannot be enabled from this source tree; see the [repository setup checklist](docs/github-setup-checklist.md).
