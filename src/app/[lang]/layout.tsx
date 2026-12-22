@@ -10,7 +10,7 @@ import {
 import { notFound } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
-import { isLocale, locales } from "@/lib/i18n";
+import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/config/site";
 import "../globals.css";
 
@@ -46,28 +46,43 @@ const notoDevanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: siteConfig.name,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  metadataBase: new URL(siteConfig.url),
-  openGraph: {
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  icons: {
-    icon: siteConfig.favicon,
-    shortcut: siteConfig.favicon,
-    apple: siteConfig.favicon,
-  },
-};
-
 type RootLayoutProps = {
   children: ReactNode;
   params: Promise<{ lang: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: Pick<RootLayoutProps, "params">): Promise<Metadata> {
+  const { lang } = await params;
+  const locale: Locale = isLocale(lang) ? lang : siteConfig.defaultLocale;
+  const socialImage = `/${locale}/opengraph-image`;
+
+  return {
+    title: {
+      default: siteConfig.name,
+      template: `%s | ${siteConfig.name}`,
+    },
+    description: siteConfig.description,
+    metadataBase: new URL(siteConfig.url),
+    openGraph: {
+      siteName: siteConfig.name,
+      type: "website",
+      locale: locale === "hi" ? "hi_IN" : "en_US",
+      alternateLocale: locale === "hi" ? ["en_US"] : ["hi_IN"],
+      images: [socialImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [socialImage],
+    },
+    icons: {
+      icon: siteConfig.favicon,
+      shortcut: siteConfig.favicon,
+      apple: siteConfig.favicon,
+    },
+  };
+}
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

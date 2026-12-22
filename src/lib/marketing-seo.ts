@@ -14,6 +14,7 @@ export function getMarketingMetadata({
 }: MarketingMetadataInput): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonical = new URL(normalizedPath, siteConfig.url).toString();
+  const socialImage = "/opengraph-image";
 
   return {
     title,
@@ -27,11 +28,21 @@ export function getMarketingMetadata({
       type: "website",
       url: canonical,
       siteName: siteConfig.name,
+      locale: "en_US",
+      images: [
+        {
+          url: socialImage,
+          alt: `${title} | ${siteConfig.name}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [socialImage],
     },
   };
 }

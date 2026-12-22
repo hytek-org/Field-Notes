@@ -32,6 +32,8 @@ export function getLocalizedMetadata({
   const hiPath = `/hi${normalizedPath}`;
   const canonicalPath =
     lang === "hi" && !hindiAvailable ? enPath : `/${lang}${normalizedPath}`;
+  const socialLocale = lang === "hi" && !hindiAvailable ? "en" : lang;
+  const socialImage = image || `/${socialLocale}/opengraph-image`;
   const canonical = new URL(canonicalPath, siteConfig.url).toString();
   const englishUrl = new URL(enPath, siteConfig.url).toString();
   const hindiUrl = new URL(hiPath, siteConfig.url).toString();
@@ -57,7 +59,26 @@ export function getLocalizedMetadata({
       type,
       url: canonical,
       siteName: siteConfig.name,
-      ...(image ? { images: [image] } : {}),
+      locale: socialLocale === "hi" ? "hi_IN" : "en_US",
+      ...(hindiAvailable
+        ? {
+            alternateLocale:
+              socialLocale === "hi" ? ["en_US"] : ["hi_IN"],
+          }
+        : {}),
+      images: [
+        {
+          url: socialImage,
+          alt: `${title} | ${siteConfig.name}`,
+          ...(!image ? { width: 1200, height: 630 } : {}),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [socialImage],
     },
   };
 }
