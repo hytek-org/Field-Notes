@@ -14,7 +14,7 @@ export function getMarketingMetadata({
 }: MarketingMetadataInput): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonical = new URL(normalizedPath, siteConfig.url).toString();
-  const socialImage = "/opengraph-image";
+  const socialImage = "/en/opengraph-image";
 
   return {
     title,
