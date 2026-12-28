@@ -10,6 +10,7 @@ export const siteConfig = {
   logo: "/images/logo.png",
   favicon: "/icon.png",
   author: "HYTEK",
+  contactEmail: "support@hytek.org.in",
   locales: ["en", "hi"] as const,
   defaultLocale: "en" as const,
   social: { github: "", twitter: "" },
@@ -21,6 +22,7 @@ export const siteConfig = {
 - **Logo:** put the image under `public/` and set a root-relative URL, for example `/images/logo.png`.
 - **Favicon:** set a root-relative URL. Next.js also sees the file-based `src/app/icon.png` route; keep that file aligned with the configured icon when rebranding.
 - **Author:** `siteConfig.author` is used for the footer attribution. Article authors remain stored on each post and are not overwritten by rebranding.
+- **Privacy contact:** set `contactEmail` to the address responsible for privacy questions and legal requests. The bilingual Privacy & Terms page displays it; update the page copy in `src/lib/legal-content.ts` to match your organization and deployment.
 - **Social links:** set `social.github` and `social.twitter` to full URLs. Empty values hide those footer links.
 - **Locales:** the shipped dictionaries, routes, and post shape support English and Hindi. Updating this tuple alone does not add a translation; see [internationalization.md](internationalization.md).
 

@@ -41,7 +41,7 @@ test("dictionary publication references follow siteConfig", () => {
   assert.ok(hindi.aboutPageBadge.includes(siteConfig.name));
   assert.equal(
     hindi.newsletterUnavailable,
-    "इस स्टार्टर में न्यूज़लेटर साइन-अप कॉन्फ़िगर नहीं है।",
+    "न्यूज़लेटर साइन-अप अभी जुड़ा नहीं है। कृपया बाद में देखें।",
   );
 });
 

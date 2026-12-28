@@ -135,6 +135,30 @@ export async function DocsContent({ blocks }: { blocks: DocBlock[] }) {
               </p>
             );
 
+          case "image":
+            if (!block.src.startsWith("/") || block.src.startsWith("//")) {
+              return null;
+            }
+            return (
+              <figure
+                key={index}
+                className="my-7 overflow-hidden rounded-xl border border-border bg-card"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- Preserve the intrinsic dimensions of Markdown-provided screenshots. */}
+                <img
+                  src={block.src}
+                  alt={block.alt}
+                  loading="lazy"
+                  className="block h-auto w-full"
+                />
+                {block.alt ? (
+                  <figcaption className="border-t border-border px-4 py-2.5 text-center text-xs text-muted-foreground">
+                    {block.alt}
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
+
           case "code":
             return (
               <DocsCodeBlock

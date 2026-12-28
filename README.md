@@ -139,12 +139,17 @@ The Studio is closed until an editor adapter returns an editor user. To explore 
 | `NEXT_PUBLIC_SITE_URL` | No | Public | Absolute site URL for canonical, Open Graph, robots, and sitemap metadata. Defaults to `http://localhost:3000`. |
 | `DEMO_EDITOR` | No | Server only | Set to `true` for the local demo editor. It is ignored in production. |
 | `REVALIDATE_SECRET` | No | Secret | Bearer token for `POST /api/cache-webhook` when an external service needs cache invalidation. Without it the endpoint rejects requests. |
+| `NEWSLETTER_API_URL` | No | Server only | Optional REST endpoint for footer newsletter signups. Production endpoints must use HTTPS. |
+| `NEWSLETTER_API_KEY` | No | Secret | Optional Bearer token sent only to `NEWSLETTER_API_URL`. |
 
 See [.env.example](.env.example). Do not commit `.env.local` or real credentials.
+The [newsletter integration guide](docs/newsletter.md) documents the REST contract, consent flow, API responses, provider adapters, and production rate-limiting requirements.
+
+The bilingual Privacy & Terms page is available at `/en/legal` and `/hi/legal`. Review the deployment-specific policy text and contact address before production; see [docs/legal.md](docs/legal.md).
 
 ## Rebrand and customize
 
-Set the publication name, description, site URL, logo, favicon, author, locales, and social links in [`src/config/site.ts`](src/config/site.ts). The public navigation, footer, Studio header, page metadata, Open Graph metadata, sitemap, and repository defaults read from this configuration.
+Set the publication name, description, site URL, logo, favicon, author, privacy contact, locales, and social links in [`src/config/site.ts`](src/config/site.ts). The public navigation, footer, Studio header, page metadata, Open Graph metadata, sitemap, and repository defaults read from this configuration.
 
 The light and dark semantic colors, font mappings, radius, and spacing scale are in [`src/app/globals.css`](src/app/globals.css). Read [docs/customization.md](docs/customization.md) for typography and layout guidance.
 

@@ -5,6 +5,7 @@ export const siteConfig = {
   logo: "/images/logo.png",
   favicon: "/icon.png",
   author: "HYTEK",
+  contactEmail: "support@hytek.org.in",
   locales: ["en", "hi"] as const,
   defaultLocale: "en" as const,
   social: {
