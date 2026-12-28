@@ -2,14 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/i18n";
 import { siteConfig } from "@/config/site";
+import { NewsletterFooterSignup } from "@/components/newsletter-footer-signup";
 
 export function Footer() {
   const params = useParams<{ lang?: string }>();
+  const pathname = usePathname();
   const lang = getLocale(params?.lang);
   const dict = getDictionary(lang);
+  const isSubscribePage = pathname === `/${lang}/subscribe`;
 
   const columns = [
     {
@@ -33,6 +36,7 @@ export function Footer() {
     {
       heading: "Connect",
       links: [
+        { label: dict.newsletterSubscribe, href: `/${lang}/subscribe` },
         ...(siteConfig.social.github
           ? [{ label: "GitHub", href: siteConfig.social.github }]
           : []),
@@ -67,14 +71,18 @@ export function Footer() {
               {siteConfig.description}
             </p>
 
-            <div className="mt-8 max-w-sm" aria-live="polite">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-                {dict.newsletterLabel}
-              </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                {dict.newsletterUnavailable}
-              </p>
-            </div>
+            {isSubscribePage ? null : (
+              <NewsletterFooterSignup
+                className="mt-8 max-w-md"
+                label={dict.newsletterLabel}
+                emailLabel={dict.newsletterEmailLabel}
+                placeholder={dict.newsletterEmailPlaceholder}
+                subscribe={dict.newsletterSubscribe}
+                requiredMessage={dict.newsletterRequired}
+                invalidMessage={dict.newsletterInvalidEmail}
+                unavailableMessage={dict.newsletterUnavailable}
+              />
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">

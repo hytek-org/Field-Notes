@@ -81,7 +81,34 @@ const dictionaries = {
       "It combines a calm, distraction-free public reading experience with an integrated Editorial Studio for creating and publishing new articles.",
     browseJournal: "Browse the Journal",
     newsletterLabel: "Newsletter",
-    newsletterUnavailable: "Newsletter sign-up is not configured for this starter.",
+    newsletterHeading: "A thoughtful note from the journal",
+    newsletterDescription:
+      "Occasional stories and ideas worth keeping, delivered to your inbox.",
+    newsletterPageDescription:
+      "A quiet collection of essays, practical notes, and new ideas from the journal, delivered occasionally. No noise—just thoughtful reading when there is something worth sharing.",
+    newsletterPrivacy:
+      "By subscribing, you agree to receive occasional email updates. You can unsubscribe at any time.",
+    newsletterBackToJournal: "Back to the journal",
+    newsletterEmailLabel: "Email address",
+    newsletterEmailPlaceholder: "you@example.com",
+    newsletterSubscribe: "Subscribe",
+    newsletterChecking: "Checking…",
+    newsletterSubmitting: "Subscribing…",
+    newsletterConsent:
+      "I agree to receive occasional newsletter emails.",
+    newsletterRequired: "Enter your email address.",
+    newsletterInvalidEmail: "Enter a valid email address.",
+    newsletterConsentRequired: "Please confirm you want to receive the newsletter.",
+    newsletterSuccess:
+      "Thanks for subscribing. Check your inbox if email confirmation is required.",
+    newsletterAlreadySubscribed: "This email address is already subscribed.",
+    newsletterUnavailableTitle: "Subscriptions aren't open just yet",
+    newsletterUnavailable:
+      "Newsletter signup is not connected yet. Please check back soon.",
+    newsletterRateLimited:
+      "Too many attempts. Please wait a moment before trying again.",
+    newsletterError:
+      "We couldn't complete your subscription. Please try again.",
     storageUnavailable:
       "Editorial writes are disabled until a persistent repository is configured.",
     copyright: "All rights reserved.",
@@ -170,7 +197,34 @@ const dictionaries = {
       "यह एक शांत पठन अनुभव को नए लेख बनाने और प्रकाशित करने के लिए एक एकीकृत संपादकीय स्टूडियो के साथ जोड़ता है।",
     browseJournal: "जर्नल ब्राउज़ करें",
     newsletterLabel: "न्यूज़लेटर",
-    newsletterUnavailable: "इस स्टार्टर में न्यूज़लेटर साइन-अप कॉन्फ़िगर नहीं है।",
+    newsletterHeading: "जर्नल से एक विचारपूर्ण संदेश",
+    newsletterDescription:
+      "सहेजने योग्य कहानियां और विचार, कभी-कभी सीधे आपके इनबॉक्स में।",
+    newsletterPageDescription:
+      "जर्नल से निबंध, उपयोगी नोट्स और नए विचार कभी-कभी सीधे आपके इनबॉक्स में। बिना शोर के, केवल पढ़ने योग्य कुछ खास।",
+    newsletterPrivacy:
+      "सदस्यता लेकर आप कभी-कभी ईमेल अपडेट पाने के लिए सहमत होते हैं। आप किसी भी समय सदस्यता रद्द कर सकते हैं।",
+    newsletterBackToJournal: "जर्नल पर वापस जाएं",
+    newsletterEmailLabel: "ईमेल पता",
+    newsletterEmailPlaceholder: "you@example.com",
+    newsletterSubscribe: "सदस्यता लें",
+    newsletterChecking: "जांच हो रही है…",
+    newsletterSubmitting: "सदस्यता ली जा रही है…",
+    newsletterConsent:
+      "मैं कभी-कभी न्यूज़लेटर ईमेल पाने के लिए सहमत हूं।",
+    newsletterRequired: "अपना ईमेल पता दर्ज करें।",
+    newsletterInvalidEmail: "एक मान्य ईमेल पता दर्ज करें।",
+    newsletterConsentRequired: "कृपया न्यूज़लेटर पाने की सहमति दें।",
+    newsletterSuccess:
+      "सदस्यता लेने के लिए धन्यवाद। पुष्टि आवश्यक होने पर अपना इनबॉक्स देखें।",
+    newsletterAlreadySubscribed: "यह ईमेल पता पहले से सदस्यता में है।",
+    newsletterUnavailableTitle: "न्यूज़लेटर सदस्यता अभी शुरू नहीं हुई है",
+    newsletterUnavailable:
+      "न्यूज़लेटर साइन-अप अभी जुड़ा नहीं है। कृपया बाद में देखें।",
+    newsletterRateLimited:
+      "बहुत अधिक प्रयास हुए। फिर से कोशिश करने से पहले थोड़ा इंतज़ार करें।",
+    newsletterError:
+      "आपकी सदस्यता पूरी नहीं हो सकी। कृपया फिर से कोशिश करें।",
     storageUnavailable:
       "स्थायी रिपॉज़िटरी कॉन्फ़िगर होने तक संपादकीय बदलाव बंद हैं।",
     copyright: "सर्वाधिकार सुरक्षित।",

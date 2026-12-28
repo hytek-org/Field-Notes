@@ -128,6 +128,7 @@ The default JSON adapter rejects production writes. Do not expose the Studio for
 
 - [Branding](/documentation/branding)
 - [Customization](/documentation/customization)
+- [Newsletter integration](/documentation/newsletter)
 - [Authentication](/documentation/authentication)
 - [Database Integration](/documentation/database-integration)
 - [Media Storage](/documentation/media-storage)

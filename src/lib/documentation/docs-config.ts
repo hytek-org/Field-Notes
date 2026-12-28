@@ -58,7 +58,7 @@ export const DOCS_INVENTORY: readonly DocDefinition[] = [
       "Implement the server-only PostsRepository contract for persistent article storage.",
     category: "Integrations",
     filePath: "docs/database-integration.md",
-    order: 5,
+    order: 6,
   },
   {
     slug: "media-storage",
@@ -67,7 +67,7 @@ export const DOCS_INVENTORY: readonly DocDefinition[] = [
       "Handle cover images, inline Tiptap image nodes, and external media hosting.",
     category: "Integrations",
     filePath: "docs/media-storage.md",
-    order: 6,
+    order: 7,
   },
   {
     slug: "internationalization",
@@ -76,7 +76,7 @@ export const DOCS_INVENTORY: readonly DocDefinition[] = [
       "Configure English and Hindi locale routing, dictionaries, and independent content.",
     category: "Publishing",
     filePath: "docs/internationalization.md",
-    order: 7,
+    order: 8,
   },
   {
     slug: "deployment",
@@ -85,7 +85,16 @@ export const DOCS_INVENTORY: readonly DocDefinition[] = [
       "Local requirements, environment variables, Vercel, and self-hosted Next.js deployment.",
     category: "Deployment",
     filePath: "docs/deployment.md",
-    order: 8,
+    order: 9,
+  },
+  {
+    slug: "newsletter",
+    title: "Newsletter",
+    description:
+      "Configure the footer signup, REST provider contract, consent, email validation, and error responses.",
+    category: "Integrations",
+    filePath: "docs/newsletter.md",
+    order: 5,
   },
 ];
 

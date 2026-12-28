@@ -139,8 +139,11 @@ The Studio is closed until an editor adapter returns an editor user. To explore 
 | `NEXT_PUBLIC_SITE_URL` | No | Public | Absolute site URL for canonical, Open Graph, robots, and sitemap metadata. Defaults to `http://localhost:3000`. |
 | `DEMO_EDITOR` | No | Server only | Set to `true` for the local demo editor. It is ignored in production. |
 | `REVALIDATE_SECRET` | No | Secret | Bearer token for `POST /api/cache-webhook` when an external service needs cache invalidation. Without it the endpoint rejects requests. |
+| `NEWSLETTER_API_URL` | No | Server only | Optional REST endpoint for footer newsletter signups. Production endpoints must use HTTPS. |
+| `NEWSLETTER_API_KEY` | No | Secret | Optional Bearer token sent only to `NEWSLETTER_API_URL`. |
 
 See [.env.example](.env.example). Do not commit `.env.local` or real credentials.
+The [newsletter integration guide](docs/newsletter.md) documents the REST contract, consent flow, API responses, provider adapters, and production rate-limiting requirements.
 
 ## Rebrand and customize
 
