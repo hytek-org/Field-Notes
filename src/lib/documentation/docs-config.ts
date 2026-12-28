@@ -21,7 +21,7 @@ export const DOCS_INVENTORY: readonly DocDefinition[] = [
     description:
       "Project overview, local setup, architecture summary, and scripts for Field Notes.",
     category: "Getting Started",
-    filePath: "README.md",
+    filePath: "docs/getting-started.md",
     order: 1,
   },
   {

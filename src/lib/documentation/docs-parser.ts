@@ -7,6 +7,7 @@ export type TocItem = {
 export type DocBlock =
   | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; id: string; text: string }
   | { type: "paragraph"; text: string }
+  | { type: "image"; src: string; alt: string }
   | { type: "code"; language: string; code: string }
   | { type: "blockquote"; lines: string[] }
   | { type: "list"; ordered: boolean; items: Array<{ text: string; checked?: boolean }> }
@@ -61,6 +62,14 @@ export function parseMarkdown(markdown: string): ParsedDoc {
     const trimmed = line.trim();
 
     if (trimmed === "") {
+      i++;
+      continue;
+    }
+
+    // Standalone Markdown image
+    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imageMatch) {
+      blocks.push({ type: "image", alt: imageMatch[1], src: imageMatch[2] });
       i++;
       continue;
     }
@@ -202,6 +211,8 @@ export function parseMarkdown(markdown: string): ParsedDoc {
         case "heading":
         case "paragraph":
           return block.text;
+        case "image":
+          return block.alt;
         case "blockquote":
           return block.lines.join(" ");
         case "list":
