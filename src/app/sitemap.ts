@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const staticPages = ["", "/blog", "/about"].flatMap((path) => {
+  const staticPages = ["", "/blog", "/about", "/legal"].flatMap((path) => {
     const languages = Object.fromEntries(
       locales.map((locale) => [
         locale,

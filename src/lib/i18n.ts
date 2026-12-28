@@ -109,6 +109,7 @@ const dictionaries = {
       "Too many attempts. Please wait a moment before trying again.",
     newsletterError:
       "We couldn't complete your subscription. Please try again.",
+    legalLink: "Legal",
     storageUnavailable:
       "Editorial writes are disabled until a persistent repository is configured.",
     copyright: "All rights reserved.",
@@ -225,6 +226,7 @@ const dictionaries = {
       "बहुत अधिक प्रयास हुए। फिर से कोशिश करने से पहले थोड़ा इंतज़ार करें।",
     newsletterError:
       "आपकी सदस्यता पूरी नहीं हो सकी। कृपया फिर से कोशिश करें।",
+    legalLink: "कानूनी जानकारी",
     storageUnavailable:
       "स्थायी रिपॉज़िटरी कॉन्फ़िगर होने तक संपादकीय बदलाव बंद हैं।",
     copyright: "सर्वाधिकार सुरक्षित।",

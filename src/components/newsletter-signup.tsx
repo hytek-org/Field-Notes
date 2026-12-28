@@ -11,6 +11,7 @@ import { ArrowRight, CheckCircle2, Info, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   clearPendingNewsletterEmail,
+  consumePendingNewsletterEmail,
   getPendingNewsletterEmail,
   subscribeToPendingNewsletterEmail,
 } from "@/lib/newsletter/pending-email";
@@ -83,6 +84,10 @@ export function NewsletterSignup({ copy, className }: Props) {
     () => "",
   );
   const emailValue = email ?? pendingEmail;
+
+  useEffect(() => {
+    if (pendingEmail) consumePendingNewsletterEmail();
+  }, [pendingEmail]);
 
   useEffect(() => {
     let active = true;

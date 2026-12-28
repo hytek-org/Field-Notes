@@ -37,6 +37,7 @@ export function Footer() {
       heading: "Connect",
       links: [
         { label: dict.newsletterSubscribe, href: `/${lang}/subscribe` },
+        { label: dict.legalLink, href: `/${lang}/legal` },
         ...(siteConfig.social.github
           ? [{ label: "GitHub", href: siteConfig.social.github }]
           : []),
